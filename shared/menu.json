@@ -2015,6 +2015,33 @@
       "consigliato": "Gli Old Fashioned e i drink aromatici: bastano poche gocce."
     },
     {
+      "id": "vermouth-mulassano",
+      "nome": "Vermouth Mulassano",
+      "tipo": "Bitter & Vermouth",
+      "produttore": "Mulassano",
+      "origine": "Torino, Italia",
+      "descrizione": "Vermouth di Torino.",
+      "cerca": [
+        "mulassano"
+      ],
+      "img": "../shared/img/prodotti/vermouth-mulassano.jpg",
+      "consigliato": "Negroni, Americano e il vermouth liscio con ghiaccio."
+    },
+    {
+      "id": "carlo-alberto-rosso",
+      "nome": "Carlo Alberto Rosso",
+      "tipo": "Bitter & Vermouth",
+      "produttore": "Carlo Alberto",
+      "origine": "Torino, Italia",
+      "descrizione": "Vermouth di Torino rosso.",
+      "cerca": [
+        "carlo alberto"
+      ],
+      "img": "../shared/img/prodotti/carlo-alberto-rosso.jpg",
+      "gusto": "Speziato e fruttato: ciliegia, cannella e chiodi di garofano.",
+      "consigliato": "Negroni, Manhattan all'italiana e Martinez."
+    },
+    {
       "id": "briottet-sambuco",
       "nome": "Briottet Liqueur de Fleur de Sureau",
       "tipo": "Liquori",
@@ -2062,12 +2089,13 @@
     },
     {
       "id": "ancho-reyes",
-      "nome": "Ancho Reyes",
+      "nome": "Ancho Reyes Rosso",
       "tipo": "Liquori",
       "produttore": "Ancho Reyes",
       "origine": "Puebla, Messico",
       "descrizione": "Liquore al peperoncino ancho, piccante e affumicato.",
       "cerca": [
+        "ancho reyes rosso",
         "ancho reyes"
       ],
       "img": "../shared/img/prodotti/ancho-reyes.jpg",
@@ -2135,6 +2163,33 @@
       "consigliato": "I profumi intensi e resinosi."
     },
     {
+      "id": "ancho-reyes-verde",
+      "nome": "Ancho Reyes Verde",
+      "tipo": "Liquori",
+      "produttore": "Ancho Reyes",
+      "origine": "Puebla, Messico",
+      "descrizione": "Liquore al peperoncino poblano verde.",
+      "cerca": [
+        "ancho reyes verde"
+      ],
+      "img": "../shared/img/prodotti/ancho-reyes-verde.jpg",
+      "storia": "Il fratello verde dell'Ancho Reyes: invece del peperoncino ancho essiccato usa il poblano fresco.",
+      "gusto": "Piccante e vegetale: peperone verde, erbe e un fondo acidulo.",
+      "consigliato": "Margarita piccanti e drink freschi e verdi."
+    },
+    {
+      "id": "limoncello",
+      "nome": "Limoncello",
+      "tipo": "Liquori",
+      "origine": "Italia",
+      "descrizione": "Liquore di scorze di limone, da servire ghiacciato.",
+      "cerca": [
+        "limoncello"
+      ],
+      "gusto": "Dolce e profumato di limone.",
+      "consigliato": "Il fine pasto fresco, ben freddo."
+    },
+    {
       "id": "mezcal-vida",
       "nome": "Mezcal Vida",
       "tipo": "Tequila & Mezcal",
@@ -2159,6 +2214,74 @@
       ],
       "gusto": "Agave morbida, vaniglia e legno, grazie al riposo in botte.",
       "consigliato": "Una tequila rotonda, anche da sorseggiare."
+    },
+    {
+      "id": "corralejo-reposado",
+      "nome": "Corralejo Reposado",
+      "tipo": "Tequila & Mezcal",
+      "produttore": "Hacienda Corralejo",
+      "origine": "Guanajuato, Messico",
+      "descrizione": "Tequila reposado 100% agave blu, nella bottiglia blu.",
+      "cerca": [
+        "corralejo"
+      ],
+      "img": "../shared/img/prodotti/corralejo-reposado.jpg",
+      "gusto": "Agave cotta, vaniglia e legno leggero.",
+      "consigliato": "Chi vuole un tequila morbido, anche liscio."
+    },
+    {
+      "id": "montelobos",
+      "nome": "Montelobos Mezcal",
+      "tipo": "Tequila & Mezcal",
+      "produttore": "Montelobos",
+      "origine": "Oaxaca, Messico",
+      "descrizione": "Mezcal joven di agave espadín.",
+      "cerca": [
+        "montelobos"
+      ],
+      "img": "../shared/img/prodotti/montelobos.jpg",
+      "gusto": "Affumicato ed erbaceo, con agave cotta.",
+      "consigliato": "I cocktail affumicati e chi vuole scoprire il mezcal."
+    },
+    {
+      "id": "la-medida",
+      "nome": "La Medida Mezcal",
+      "tipo": "Tequila & Mezcal",
+      "produttore": "La Medida",
+      "origine": "Oaxaca, Messico",
+      "descrizione": "Mezcal artigianale di Oaxaca.",
+      "cerca": [
+        "la medida"
+      ],
+      "img": "../shared/img/prodotti/la-medida.jpg",
+      "storia": "Il nome viene da «a la medida», cioè «fatto su misura». È un progetto che riunisce molti piccoli produttori di mezcal di Oaxaca.",
+      "gusto": "Cremoso e terroso, con un fondo affumicato.",
+      "consigliato": "Chi ama il mezcal artigianale, da bere liscio."
+    },
+    {
+      "id": "altos",
+      "nome": "Tequila Altos",
+      "tipo": "Tequila & Mezcal",
+      "produttore": "Altos",
+      "origine": "Jalisco, Messico",
+      "descrizione": "Tequila 100% agave degli altopiani di Jalisco.",
+      "cerca": [
+        "altos"
+      ],
+      "img": "../shared/img/prodotti/altos.jpg",
+      "consigliato": "Margarita, Paloma e tutti i cocktail al tequila."
+    },
+    {
+      "id": "perro-de-san-juan",
+      "nome": "Perro de San Juan",
+      "tipo": "Tequila & Mezcal",
+      "origine": "Messico",
+      "descrizione": "Mezcal artigianale messicano.",
+      "cerca": [
+        "perro de san juan"
+      ],
+      "img": "../shared/img/prodotti/perro-de-san-juan.jpg",
+      "consigliato": "Chi ama il mezcal, liscio o nei cocktail affumicati."
     },
     {
       "id": "bulldog",
@@ -2453,6 +2576,64 @@
       "consigliato": "Chi non beve alcol ma vuole un vero gin tonic."
     },
     {
+      "id": "buss-509",
+      "nome": "Buss N°509",
+      "tipo": "Gin",
+      "produttore": "Buss Spirits",
+      "origine": "Belgio",
+      "descrizione": "Gin belga artigianale, prodotto in piccoli lotti.",
+      "cerca": [
+        "buss",
+        "509"
+      ],
+      "storia": "Gin belga fatto in piccoli lotti, in una gamma di versioni con frutti ed erbe.",
+      "consigliato": "I gin tonic profumati e chi ama provare gin diversi dal solito."
+    },
+    {
+      "id": "jin-jiji",
+      "nome": "Jin Jiji Darjeeling",
+      "tipo": "Gin",
+      "produttore": "Nao Spirits",
+      "origine": "Goa, India",
+      "descrizione": "Gin indiano al tè nero Darjeeling.",
+      "cerca": [
+        "jin jiji"
+      ],
+      "img": "../shared/img/prodotti/jin-jiji.jpg",
+      "storia": "Gin indiano distillato a Goa in alambicco di rame. Il protagonista è il tè nero Darjeeling, insieme a ginepro dell'Himalaya, coriandolo e radice di angelica.",
+      "gusto": "Ginepro e tè nero, con note speziate e agrumate.",
+      "consigliato": "Chi ama il tè e i gin speziati; ottimo nel gin tonic."
+    },
+    {
+      "id": "haymans-london-0",
+      "nome": "Hayman's London 0%",
+      "tipo": "Gin",
+      "produttore": "Hayman's",
+      "origine": "Londra, Inghilterra",
+      "descrizione": "Alternativa analcolica al gin, 0% alcol.",
+      "cerca": [
+        "hayman"
+      ],
+      "storia": "La versione analcolica del London Dry di Hayman's, con le stesse botaniche: ginepro, coriandolo e agrumi.",
+      "gusto": "Ginepro, coriandolo e agrumi, senza alcol.",
+      "consigliato": "Chi non beve alcol ma vuole un gin tonic vero."
+    },
+    {
+      "id": "another-hendricks",
+      "nome": "Another Hendrick's",
+      "tipo": "Gin",
+      "produttore": "Hendrick's",
+      "origine": "Scozia",
+      "descrizione": "Il gin Hendrick's con cacao e fiori d'arancio, nella bottiglia bianca.",
+      "cerca": [
+        "another hendrick"
+      ],
+      "img": "../shared/img/prodotti/another-hendricks.jpg",
+      "storia": "Nasce dalla ricetta dell'Hendrick's originale, con due botaniche in più: cacao e fiori d'arancio. La bottiglia è bianca, l'opposto di quella scura dell'originale. 44% vol.",
+      "gusto": "Floreale e morbido, con fiori d'arancio e un fondo di cacao.",
+      "consigliato": "Chi ama l'Hendrick's e i gin floreali e golosi."
+    },
+    {
       "id": "glenfiddich-12",
       "nome": "Glenfiddich 12",
       "tipo": "Whiskey",
@@ -2655,6 +2836,36 @@
       "consigliato": "I momenti speciali."
     },
     {
+      "id": "ed-gwenn",
+      "nome": "Ed Gwenn",
+      "tipo": "Whiskey",
+      "produttore": "Distillerie des Menhirs",
+      "origine": "Bretagna, Francia",
+      "descrizione": "Whisky francese d'orzo, dalla Bretagna.",
+      "cerca": [
+        "ed gwenn"
+      ],
+      "img": "../shared/img/prodotti/ed-gwenn.jpg",
+      "storia": "Ed Gwenn in bretone vuol dire «cereale bianco». Distillato solo da orzo e invecchiato quattro anni in botti di rovere francese e americano, senza filtrazione a freddo, a 45% vol.",
+      "gusto": "Dolce ed esotico, con frutta e cereale.",
+      "consigliato": "Chi vuole scoprire whisky fuori dalla Scozia."
+    },
+    {
+      "id": "shinobu",
+      "nome": "Shinobu Blended Mizunara Oak",
+      "tipo": "Whiskey",
+      "produttore": "Shinobu",
+      "origine": "Niigata, Giappone",
+      "descrizione": "Whisky giapponese blended, rifinito in rovere mizunara.",
+      "cerca": [
+        "shinobu"
+      ],
+      "img": "../shared/img/prodotti/shinobu.jpg",
+      "storia": "Viene da Niigata, in Giappone. È rifinito in botti di rovere giapponese mizunara, senza filtrazione a freddo e senza colorante. 43% vol.",
+      "gusto": "Morbido e speziato: legno di mizunara, vaniglia e frutta.",
+      "consigliato": "Chi ama i whisky giapponesi e i sapori delicati."
+    },
+    {
       "id": "doorlys-12",
       "nome": "Doorly's 12",
       "tipo": "Rum",
@@ -2734,6 +2945,32 @@
       "storia": "Edizione della Heavenly Cask Collection di Zacapa, il rum del Guatemala invecchiato a 2.300 metri, 'sopra le nuvole'.",
       "gusto": "Frutta secca, spezie e cioccolato.",
       "consigliato": "I rum ricchi e complessi."
+    },
+    {
+      "id": "el-cabron",
+      "nome": "El Cabrón",
+      "tipo": "Rum",
+      "produttore": "El Cabrón",
+      "descrizione": "Rum scuro.",
+      "cerca": [
+        "cabron",
+        "cabrón"
+      ],
+      "img": "../shared/img/prodotti/el-cabron.jpg",
+      "consigliato": "Chi ama il rum scuro, liscio o nei cocktail."
+    },
+    {
+      "id": "clairin",
+      "nome": "Clairin",
+      "tipo": "Rum",
+      "origine": "Haiti",
+      "descrizione": "Rum bianco di Haiti, da succo di canna.",
+      "cerca": [
+        "clairin"
+      ],
+      "storia": "Il clairin è il rum tradizionale di Haiti, distillato dal succo di canna da zucchero in piccole distillerie di villaggio.",
+      "gusto": "Vegetale e intenso, di canna da zucchero fresca.",
+      "consigliato": "Daiquiri e drink al rum bianco con carattere."
     },
     {
       "id": "marzadro-18-lune",
@@ -2886,6 +3123,20 @@
       "consigliato": "Un amaretto meno dolce del solito."
     },
     {
+      "id": "adriatico-bianco",
+      "nome": "Adriatico Bianco",
+      "tipo": "Amari & Digestivi",
+      "produttore": "Adriatico",
+      "origine": "Puglia, Italia",
+      "descrizione": "Liquore al latte di mandorla, la versione bianca dell'amaretto Adriatico.",
+      "cerca": [
+        "adriatico bianco"
+      ],
+      "img": "../shared/img/prodotti/adriatico-bianco.jpg",
+      "gusto": "Cremoso e morbido, di mandorla.",
+      "consigliato": "Chi ama l'amaretto e i dopocena cremosi."
+    },
+    {
       "id": "camus-vsop",
       "nome": "Camus VSOP",
       "tipo": "Cognac",
@@ -2910,6 +3161,266 @@
       ],
       "gusto": "Cognac giovane e fruttato.",
       "consigliato": "Un cognac semplice e piacevole."
+    },
+    {
+      "id": "beluga",
+      "nome": "Beluga Vodka",
+      "tipo": "Vodka",
+      "produttore": "Beluga",
+      "origine": "Russia",
+      "descrizione": "Vodka premium russa.",
+      "cerca": [
+        "beluga"
+      ],
+      "img": "../shared/img/prodotti/beluga.jpg",
+      "gusto": "Pulita e morbida, con un leggero sentore di cereale.",
+      "consigliato": "Chi beve la vodka liscia e ghiacciata, e i Martini."
+    },
+    {
+      "id": "finlandia",
+      "nome": "Finlandia Vodka",
+      "tipo": "Vodka",
+      "produttore": "Finlandia",
+      "origine": "Finlandia",
+      "descrizione": "Vodka finlandese d'orzo.",
+      "cerca": [
+        "finlandia"
+      ],
+      "img": "../shared/img/prodotti/finlandia.jpg",
+      "gusto": "Pulita e fresca, con una leggera nota di cereale.",
+      "consigliato": "Moscow Mule, Bloody Mary e tutti i cocktail alla vodka."
+    },
+    {
+      "id": "sciroppo-miele",
+      "nome": "Sciroppo di miele",
+      "tipo": "Sciroppi",
+      "descrizione": "Sciroppo di miele per i cocktail.",
+      "cerca": [
+        "sciroppo di miele",
+        "miele"
+      ]
+    },
+    {
+      "id": "sciroppo-agave",
+      "nome": "Sciroppo d'agave",
+      "tipo": "Sciroppi",
+      "descrizione": "Sciroppo d'agave per i cocktail.",
+      "cerca": [
+        "sciroppo d'agave",
+        "agave"
+      ]
+    },
+    {
+      "id": "sciroppo-rum",
+      "nome": "Sciroppo rum",
+      "tipo": "Sciroppi",
+      "descrizione": "Sciroppo per i cocktail al rum.",
+      "cerca": [
+        "sciroppo rum"
+      ]
+    },
+    {
+      "id": "sciroppo-zenzero",
+      "nome": "Sciroppo di zenzero",
+      "tipo": "Sciroppi",
+      "descrizione": "Sciroppo di zenzero per i cocktail.",
+      "cerca": [
+        "sciroppo di zenzero"
+      ]
+    },
+    {
+      "id": "sciroppo-lampone",
+      "nome": "Sciroppo di lampone",
+      "tipo": "Sciroppi",
+      "descrizione": "Sciroppo di lampone per i cocktail.",
+      "cerca": [
+        "sciroppo di lampone"
+      ]
+    },
+    {
+      "id": "prosecco",
+      "nome": "Prosecco",
+      "tipo": "Vini & Bollicine",
+      "origine": "Veneto e Friuli, Italia",
+      "descrizione": "Spumante italiano da uve Glera.",
+      "cerca": [
+        "prosecco"
+      ],
+      "gusto": "Fresco e fruttato: mela, pera e fiori bianchi.",
+      "consigliato": "Spritz, brindisi e aperitivi."
+    },
+    {
+      "id": "franciacorta-pietraluce",
+      "nome": "Franciacorta Pietraluce",
+      "tipo": "Vini & Bollicine",
+      "produttore": "Pietraluce",
+      "origine": "Franciacorta, Lombardia",
+      "descrizione": "Franciacorta DOCG, metodo classico.",
+      "cerca": [
+        "franciacorta",
+        "pietraluce"
+      ],
+      "img": "../shared/img/prodotti/franciacorta-pietraluce.jpg",
+      "storia": "Piccola cantina di famiglia in Franciacorta, con vigneti a Timoline, Capriolo e Passirano coltivati in biologico. Il nome vuol dire «pietra di luce».",
+      "consigliato": "Chi cerca bollicine eleganti, poco dosate."
+    },
+    {
+      "id": "trento-doc-brut",
+      "nome": "Trento DOC Brut",
+      "tipo": "Vini & Bollicine",
+      "origine": "Trentino, Italia",
+      "descrizione": "Spumante metodo classico del Trentino.",
+      "cerca": [
+        "trento doc",
+        "trento"
+      ],
+      "consigliato": "Brindisi e aperitivi eleganti."
+    },
+    {
+      "id": "champagne",
+      "nome": "Champagne",
+      "tipo": "Vini & Bollicine",
+      "origine": "Champagne, Francia",
+      "descrizione": "Lo spumante metodo classico della Champagne.",
+      "cerca": [
+        "champagne",
+        "bollicina francese"
+      ],
+      "consigliato": "Le occasioni speciali."
+    },
+    {
+      "id": "pinot-grigio",
+      "nome": "Pinot Grigio",
+      "tipo": "Vini & Bollicine",
+      "origine": "Italia",
+      "descrizione": "Vino bianco fermo.",
+      "cerca": [
+        "pinot grigio"
+      ],
+      "gusto": "Fresco e leggero, con frutta bianca.",
+      "consigliato": "Aperitivo e piatti leggeri."
+    },
+    {
+      "id": "pecorino",
+      "nome": "Falerio Pecorino",
+      "tipo": "Vini & Bollicine",
+      "origine": "Marche, Italia",
+      "descrizione": "Vino bianco Falerio DOC da uve Pecorino.",
+      "cerca": [
+        "pecorino"
+      ],
+      "gusto": "Sapido e profumato, con agrumi ed erbe.",
+      "consigliato": "Chi ama i bianchi con carattere."
+    },
+    {
+      "id": "gruner-veltliner",
+      "nome": "Grüner Veltliner",
+      "tipo": "Vini & Bollicine",
+      "origine": "Austria e Alto Adige",
+      "descrizione": "Vino bianco da uve Grüner Veltliner.",
+      "cerca": [
+        "veltliner"
+      ],
+      "gusto": "Fresco e speziato, con una nota di pepe bianco.",
+      "consigliato": "Chi ama i bianchi freschi e minerali."
+    },
+    {
+      "id": "daura-damm",
+      "nome": "Daura Damm Lager",
+      "tipo": "Birre",
+      "produttore": "Estrella Damm",
+      "origine": "Barcellona, Spagna",
+      "descrizione": "Birra lager senza glutine, in bottiglia.",
+      "cerca": [
+        "daura"
+      ],
+      "img": "../shared/img/prodotti/daura-damm.jpg",
+      "consigliato": "Chi è celiaco o intollerante al glutine.",
+      "drink": [
+        "daura"
+      ]
+    },
+    {
+      "id": "founders-ipa",
+      "nome": "Founders IPA",
+      "tipo": "Birre",
+      "produttore": "Founders Brewing",
+      "origine": "Michigan, Stati Uniti",
+      "descrizione": "India Pale Ale americana, in lattina.",
+      "cerca": [
+        "founders"
+      ],
+      "gusto": "Luppolata e agrumata, con un finale amaro.",
+      "consigliato": "Chi ama le IPA americane.",
+      "drink": [
+        "ipa"
+      ]
+    },
+    {
+      "id": "brewdog-ipa",
+      "nome": "BrewDog IPA",
+      "tipo": "Birre",
+      "produttore": "BrewDog",
+      "origine": "Scozia",
+      "descrizione": "India Pale Ale scozzese, in bottiglia.",
+      "cerca": [
+        "brewdog"
+      ],
+      "img": "../shared/img/prodotti/brewdog-ipa.jpg",
+      "gusto": "Luppolata e tropicale, con un finale amaro.",
+      "consigliato": "Chi ama le IPA.",
+      "drink": [
+        "ipa"
+      ]
+    },
+    {
+      "id": "la-trappe-blond",
+      "nome": "La Trappe Blonde",
+      "tipo": "Birre",
+      "produttore": "La Trappe",
+      "origine": "Paesi Bassi",
+      "descrizione": "Birra trappista bionda, in bottiglia.",
+      "cerca": [
+        "la trappe",
+        "trappe"
+      ],
+      "storia": "Birra trappista prodotta nell'abbazia di Koningshoeven, nei Paesi Bassi.",
+      "gusto": "Morbida e fruttata, con una nota di lievito.",
+      "consigliato": "Chi ama le birre d'abbazia.",
+      "drink": [
+        "la-trappe"
+      ]
+    },
+    {
+      "id": "forst-00",
+      "nome": "Forst 0.0",
+      "tipo": "Birre",
+      "produttore": "Forst",
+      "origine": "Merano, Alto Adige",
+      "descrizione": "Birra analcolica, in bottiglia.",
+      "cerca": [
+        "forst"
+      ],
+      "img": "../shared/img/prodotti/forst-00.jpg",
+      "consigliato": "Chi non beve alcol ma vuole una birra.",
+      "drink": [
+        "birra-zero"
+      ]
+    },
+    {
+      "id": "coca-cola",
+      "nome": "Coca-Cola",
+      "tipo": "Bibite",
+      "descrizione": "La bibita alla cola.",
+      "cerca": [
+        "coca cola",
+        "coca-cola"
+      ],
+      "img": "../shared/img/prodotti/coca-cola.jpg",
+      "consigliato": "Cuba Libre, Jack & Coke o liscia.",
+      "drink": [
+        "coca-cola"
+      ]
     }
   ]
 }

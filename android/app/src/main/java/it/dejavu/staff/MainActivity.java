@@ -1,10 +1,14 @@
 package it.dejavu.staff;
 
 import android.app.Activity;
+import android.content.ContentValues;
 import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
+import android.provider.MediaStore;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -28,7 +32,8 @@ public class MainActivity extends Activity {
 
     private static final int SCELTA_FILE = 1;
     private WebView web;
-    private ValueCallback<Uri[]> fileScelto; // «Carica copia» del menu
+    private ValueCallback<Uri[]> fileScelto; // «Carica copia» del menu, foto dei prodotti
+    private Uri fotoScattata;                 // dove la fotocamera salva la foto (galleria, cartella «Deja Vu»)
 
     @Override
     protected void onCreate(Bundle stato) {
@@ -51,11 +56,35 @@ public class MainActivity extends Activity {
             public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
                 if (fileScelto != null) fileScelto.onReceiveValue(null);
                 fileScelto = cb;
-                Intent i = new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
+                String[] tipi = p.getAcceptTypes();
+                boolean immagine = tipi != null && tipi.length > 0 && tipi[0] != null && tipi[0].startsWith("image");
+                Intent scegli = new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType(immagine ? "image/*" : "*/*");
+                Intent i = scegli;
+                fotoScattata = null;
+                // per le foto dei prodotti: oltre alla galleria si può scattare con la fotocamera
+                if (immagine && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    try {
+                        ContentValues nuova = new ContentValues();
+                        nuova.put(MediaStore.Images.Media.DISPLAY_NAME, "dejavu-" + System.currentTimeMillis() + ".jpg");
+                        nuova.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+                        nuova.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Deja Vu");
+                        fotoScattata = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, nuova);
+                    } catch (Exception e) {
+                        fotoScattata = null;
+                    }
+                    if (fotoScattata != null) {
+                        Intent scatta = new Intent(MediaStore.ACTION_IMAGE_CAPTURE)
+                                .putExtra(MediaStore.EXTRA_OUTPUT, fotoScattata)
+                                .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        i = Intent.createChooser(scegli, "Foto del prodotto")
+                                .putExtra(Intent.EXTRA_INITIAL_INTENTS, new Intent[]{scatta});
+                    }
+                }
                 try {
                     startActivityForResult(i, SCELTA_FILE);
                 } catch (Exception e) {
                     fileScelto = null;
+                    scartaFoto();
                     return false;
                 }
                 return true;
@@ -70,9 +99,22 @@ public class MainActivity extends Activity {
     @SuppressWarnings("deprecation")
     protected void onActivityResult(int richiesta, int esito, Intent dati) {
         if (richiesta != SCELTA_FILE || fileScelto == null) { super.onActivityResult(richiesta, esito, dati); return; }
-        Uri u = esito == RESULT_OK && dati != null ? dati.getData() : null;
+        Uri u = null;
+        if (esito == RESULT_OK) u = dati != null && dati.getData() != null ? dati.getData() : fotoScattata;
+        if (u != null && u.equals(fotoScattata)) fotoScattata = null; // la foto scattata resta nella galleria
+        scartaFoto();                                                  // altrimenti si toglie il posto vuoto
         fileScelto.onReceiveValue(u == null ? null : new Uri[]{u});
         fileScelto = null;
+    }
+
+    private void scartaFoto() {
+        if (fotoScattata == null) return;
+        try {
+            getContentResolver().delete(fotoScattata, null, null);
+        } catch (Exception ignorata) {
+            // niente da togliere
+        }
+        fotoScattata = null;
     }
 
     @Override

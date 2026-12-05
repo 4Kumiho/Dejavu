@@ -143,6 +143,14 @@ Anche dall'ordine di un tavolo puoi toccare il nome di un cocktail per aprirne l
 La bottigliera del locale: foto di ogni bottiglia, tipo, produttore e origine, la storia, il gusto e *«consigliato a chi ama»*.
 In **Lo usiamo in** trovi i drink che la usano (toccali per aprire la ricetta). Nelle ricette, accanto agli ingredienti,
 c'è la miniatura della bottiglia: toccandola si apre la sua scheda.
+Oltre ai distillati ci sono anche **sciroppi**, **vini e bollicine**, **birre** e **bibite**.
+
+#### 📷 La tua foto
+Nella scheda di ogni prodotto c'è **📷 Metti la tua foto**: sul tablet puoi scattarla con la fotocamera o sceglierla dalla galleria.
+Serve soprattutto per i prodotti senza foto (vini, sciroppi…) o per mettere la foto della *vostra* bottiglia.
+- La foto viene rimpicciolita e salvata nell'app: si vede in **I nostri Prodotti**, nel **Magazzino** e nelle ricette, e resta con gli aggiornamenti.
+- Le foto scattate restano anche nella galleria del tablet (cartella *Pictures/Deja Vu*).
+- **Togli la mia foto** rimette quella originale (o l'icona, se non c'era).
 
 ### 9. Mostrare il menu del locale → **Visualizza menu**
 Le pagine del menu cartaceo del Déjà Vu, una sotto l'altra: si scorrono col dito, per farle vedere ai clienti.
@@ -316,6 +324,7 @@ funziona solo dentro l'APK (e in prova sul computer, vedi sotto).
 - La cronologia è in file dentro l'app (`dati/cronologia/AAAA-MM.json` + `.bak`), come in Reef; nel browser sta nella memoria del browser.
   Password della Cronologia (solo l'impronta SHA-256 con sale, mai in chiaro) in `dati/cronologia-chiave.json`, eventi delle serate in `dati/eventi.json`,
   magazzino (quantità, scorte minime, ultimi 500 movimenti) in `dati/magazzino.json`.
+  Foto personalizzate dei prodotti (JPEG ridotte, lato lungo 900 px) in `dati/foto-prodotti.json`.
   `Condividi` della lista ordine usa `DejavuAndroid.condividiTesto` (menu «Condividi» di Android).
 - **Ricreare l'APK** (PowerShell, dalla radice della repo): `.\android\build.ps1` → `Dejavu-Staff.apk`.
   La prima volta scarica Java, Android SDK e Gradle in `..\.android-tools` (fuori dalla repo).

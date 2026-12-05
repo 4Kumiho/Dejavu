@@ -202,6 +202,8 @@
   .pcard .s { color: var(--muted); font-size: 12px; margin-top: 4px; }
   .prod-head { padding: 44px 24px 0; display: flex; justify-content: center; }
   .prod-head .pfoto { width: min(240px, 60vw); border-radius: 12px; font-size: 72px; }
+  .foto-azioni { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; padding: 12px 24px 0; }
+  .foto-azioni .btn { min-height: 42px; padding: 9px 14px; font-size: 11px; }
   .prod-txt { margin: 0; line-height: 1.6; font-size: 15px; }
   .btl {
     width: 30px; height: 40px; margin-left: 8px; vertical-align: middle; flex: none;
@@ -1065,8 +1067,74 @@
 
   /* ---------- I nostri Prodotti ---------- */
   const bottiglie = () => (MENU && MENU.prodotti) || [];
-  const fotoProdotto = (p) => p.img
-    ? `<div class="pfoto img" style="--foto:url('${esc(p.img)}')" role="img" aria-label="${esc(p.nome)}"></div>`
+
+  /* Foto personalizzate: scattate o scelte dal tablet nella scheda del prodotto («📷 Metti la tua foto»).
+     Rimpicciolite e salvate come JPEG: app Android dati/foto-prodotti.json, browser memoria del browser.
+     { "id-prodotto": "data:image/jpeg;base64,..." } · restano con gli aggiornamenti dell'app. */
+  const FOTO_FILE = "foto-prodotti.json", FOTO_KEY = "dejavu.staff.foto-prodotti";
+  let fotoMie = null;
+  function fotoPersonali() {
+    if (fotoMie) return fotoMie;
+    let f = null;
+    try { f = JSON.parse(APP ? APP.leggiDati(FOTO_FILE) : localStorage.getItem(FOTO_KEY)); } catch { f = null; }
+    return (fotoMie = f && typeof f === "object" ? f : {});
+  }
+  function salvaFotoPersonali() {
+    const testo = JSON.stringify(fotoMie);
+    if (APP) return APP.scriviDati(FOTO_FILE, testo);
+    try { localStorage.setItem(FOTO_KEY, testo); return true; } catch { return false; }
+  }
+  const imgProdotto = (p) => fotoPersonali()[p.id] || p.img || "";
+  // rimpicciolisce la foto (lato lungo 900 px, sfondo bianco) e la trasforma in JPEG
+  function riduciFoto(file) {
+    return new Promise((ok, ko) => {
+      const url = URL.createObjectURL(file), im = new Image();
+      im.onload = () => {
+        const k = Math.min(1, 900 / Math.max(im.naturalWidth, im.naturalHeight));
+        const c = document.createElement("canvas");
+        c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+        const g = c.getContext("2d");
+        g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+        g.drawImage(im, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        ok(c.toDataURL("image/jpeg", .82));
+      };
+      im.onerror = () => { URL.revokeObjectURL(url); ko(new Error("immagine non leggibile")); };
+      im.src = url;
+    });
+  }
+  function scegliFoto(id) {
+    const input = document.createElement("input");
+    input.type = "file"; input.accept = "image/*";
+    input.addEventListener("change", async () => {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      let dato;
+      try { dato = await riduciFoto(file); } catch { return toast("Non riesco a leggere questa immagine"); }
+      const prima = fotoPersonali()[id];
+      fotoMie[id] = dato;
+      if (!salvaFotoPersonali()) { if (prima) fotoMie[id] = prima; else delete fotoMie[id]; return toast("Non sono riuscito a salvare la foto"); }
+      toast("Foto salvata");
+      fotoAggiornata(id);
+    });
+    input.click();
+  }
+  async function togliFoto(id) {
+    const ok = await conferma({ titolo: "Togliere la tua foto?", testo: "Torna la foto originale del prodotto (o l'icona, se non c'è).", ok: "Togli" });
+    if (!ok) return apriProdotto(id);
+    delete fotoPersonali()[id];
+    salvaFotoPersonali();
+    fotoAggiornata(id);
+  }
+  function fotoAggiornata(id) {
+    const v = route().view;
+    if (v === "prodotti") listaProdotti();
+    if (v === "magazzino") aggiornaMagazzino(id);
+    apriProdotto(id);
+  }
+
+  const fotoProdotto = (p) => imgProdotto(p)
+    ? `<div class="pfoto img" style="--foto:url('${esc(imgProdotto(p))}')" role="img" aria-label="${esc(p.nome)}"></div>`
     : `<div class="pfoto">🍾</div>`;
   // Bottiglie citate in un testo (ingrediente o variante), cercando le chiavi p.cerca
   const bottiglieIn = (testo) => {
@@ -1075,7 +1143,7 @@
   };
   // Miniature cliccabili che aprono la scheda della bottiglia
   const miniBottiglie = (testo) => bottiglieIn(testo).map((p) =>
-    `<button class="btl${p.img ? "" : " vuota"}" data-action="apri-prodotto" data-id="${esc(p.id)}" title="${esc(p.nome)}" aria-label="Vedi ${esc(p.nome)}"${p.img ? ` style="background-image:url('${esc(p.img)}')"` : ""}>${p.img ? "" : "🍾"}</button>`).join("");
+    `<button class="btl${imgProdotto(p) ? "" : " vuota"}" data-action="apri-prodotto" data-id="${esc(p.id)}" title="${esc(p.nome)}" aria-label="Vedi ${esc(p.nome)}"${imgProdotto(p) ? ` style="background-image:url('${esc(imgProdotto(p))}')"` : ""}>${imgProdotto(p) ? "" : "🍾"}</button>`).join("");
   // Drink che usano il prodotto: p.drink (id espliciti) oppure p.cerca (o il nome) negli ingredienti e nelle varianti
   function drinkConProdotto(p) {
     if (p.drink) return MENU.drinks.filter((d) => p.drink.includes(d.id));
@@ -1087,7 +1155,7 @@
   }
   function viewProdotti() {
     $("#app").innerHTML = `
-      <div class="page-title"><h2>I nostri Prodotti</h2><span class="sub">${bottiglie().length} bottiglie</span></div>
+      <div class="page-title"><h2>I nostri Prodotti</h2><span class="sub">${bottiglie().length} prodotti</span></div>
       <input class="search" id="prodQ" type="search" placeholder="Cerca bottiglia…" value="${esc(ui.prodQ)}" autocomplete="off">
       <div class="chips" id="prodChips"></div>
       <div class="pgrid" id="prodLista"></div>`;
@@ -1121,6 +1189,10 @@
     apriFinestra(`
       <button class="close" data-action="chiudi-finestra" aria-label="Chiudi">✕</button>
       <div class="prod-head">${fotoProdotto(p)}</div>
+      <div class="foto-azioni">
+        <button class="btn" data-action="foto-cambia" data-id="${esc(p.id)}">📷 ${fotoPersonali()[p.id] ? "Cambia la foto" : "Metti la tua foto"}</button>
+        ${fotoPersonali()[p.id] ? `<button class="btn" data-action="foto-togli" data-id="${esc(p.id)}">Togli la mia foto</button>` : ""}
+      </div>
       <div class="ric-body">
         <h3>${esc(p.nome)}</h3>
         ${p.descrizione ? `<p class="ric-sub" style="margin-top:14px">${esc(p.descrizione)}</p>` : ""}
@@ -1203,7 +1275,7 @@
   function rigaMag(p) {
     const s = statoMag(p.id), id = esc(p.id);
     return `<div class="magrow s-${s}" id="mr-${id}">
-        <button class="mfoto${p.img ? "" : " vuota"}" data-action="apri-prodotto" data-id="${id}" aria-label="Scheda di ${esc(p.nome)}"${p.img ? ` style="background-image:url('${esc(p.img)}')"` : ""}>${p.img ? "" : "🍾"}</button>
+        <button class="mfoto${imgProdotto(p) ? "" : " vuota"}" data-action="apri-prodotto" data-id="${id}" aria-label="Scheda di ${esc(p.nome)}"${imgProdotto(p) ? ` style="background-image:url('${esc(imgProdotto(p))}')"` : ""}>${imgProdotto(p) ? "" : "🍾"}</button>
         <button class="mtxt" data-action="apri-prodotto" data-id="${id}">
           <span class="n">${esc(p.nome)}</span><span class="s">${esc(p.tipo)}</span>
           ${STATO_MAG[s] ? `<span class="stato s-${s}">${STATO_MAG[s]}</span>` : ""}
@@ -1989,6 +2061,8 @@
       }
       case "prod-tipo": ui.prodTipo = b.dataset.tipo; ui.prodQ = ""; $("#prodQ").value = ""; return listaProdotti();
       case "apri-prodotto": return apriProdotto(b.dataset.id);
+      case "foto-cambia": return scegliFoto(b.dataset.id);
+      case "foto-togli": return togliFoto(b.dataset.id);
       case "mag-filtro": ui.magF = b.dataset.f; ui.magQ = ""; $("#magQ").value = ""; intestaMag(); return listaMag();
       case "mag-piu": return cambiaGiacenza(b.dataset.id, (giacenza(b.dataset.id) || 0) + 1);
       case "mag-meno": return cambiaGiacenza(b.dataset.id, (giacenza(b.dataset.id) || 0) - 1);
