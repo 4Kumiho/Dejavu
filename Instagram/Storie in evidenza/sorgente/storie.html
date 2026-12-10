@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Prime storie in evidenza - Déjà Vu</title>
+<!-- I testi vengono da "../Testi prime storie.txt": si cambiano lì, non qui. -->
+<style>
+  @font-face { font-family: M; font-weight: 400; src: url(font/montserrat-400.woff2); }
+  @font-face { font-family: M; font-weight: 500; src: url(font/montserrat-500.woff2); }
+  @font-face { font-family: M; font-weight: 600; src: url(font/montserrat-600.woff2); }
+  @font-face { font-family: M; font-weight: 700; src: url(font/montserrat-700.woff2); }
+  :root { --azzurro: #52c2da; --chiaro: #e6f4f8; }
+  body { margin: 0; background: #222; display: flex; flex-wrap: wrap; gap: 20px; padding: 20px; }
+  .st {
+    position: relative; width: 1080px; height: 1920px; overflow: hidden; box-sizing: border-box;
+    padding: 230px 70px 250px; display: flex; flex-direction: column; align-items: center;
+    font-family: M, "Segoe UI Emoji", sans-serif; color: var(--chiaro); text-align: center;
+    background: radial-gradient(circle at 50% 45%, #134650 0%, #0b2d35 40%, #061c22 78%, #04141a 100%);
+  }
+  .st > svg.grana { position: absolute; inset: 0; width: 100%; height: 100%; mix-blend-mode: soft-light; opacity: .9; pointer-events: none; }
+  .st > * { position: relative; }
+  .cornice { position: absolute; inset: 40px; border: 4px solid var(--azzurro); border-radius: 26px; opacity: .85; }
+  .cornice::after { content: ""; position: absolute; inset: 12px; border: 1.5px solid var(--azzurro); border-radius: 18px; }
+
+  .tondo { width: 270px; height: 270px; flex: none; position: relative; }
+  .tondo > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .tondo .icona { position: absolute; inset: 22%; }
+  .icona svg { width: 100%; height: 100%; fill: none; stroke: var(--azzurro); stroke-width: 4.4; stroke-linecap: round; stroke-linejoin: round;
+               filter: drop-shadow(0 0 12px rgba(82,194,218,.4)); }
+  .icona svg .pieno { fill: var(--azzurro); stroke: none; }
+
+  .foto { width: 900px; flex: none; border-radius: 20px; overflow: hidden; outline: 4px solid var(--azzurro); outline-offset: 10px;
+          box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+  .foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+  h1 { max-width: 100%; white-space: nowrap; overflow: hidden; flex: none;
+       margin: 46px 0 0; font-weight: 700; font-size: 86px; letter-spacing: .1em; line-height: 1.1; color: var(--azzurro);
+       text-shadow: 0 0 24px rgba(82,194,218,.35); }
+  .riga-oro { width: 220px; height: 3px; background: var(--azzurro); margin: 26px auto 0; flex: none; border-radius: 2px; }
+  .testo { flex: 1; padding: 30px 0 40px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; width: 100%; min-height: 0; }
+  .testo p { margin: 0; font-weight: 500; line-height: 1.36; text-wrap: balance; }
+  .testo p.vuota { height: .9em; }
+  .testo b { font-weight: 700; color: var(--azzurro); }
+
+  .piede { flex: none; margin-top: 36px; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+  .parola { width: 300px; height: 92px; background: var(--azzurro);
+            -webkit-mask: url(parola.png) center / contain no-repeat; mask: url(parola.png) center / contain no-repeat; }
+  .indirizzo { font-weight: 600; font-size: 24px; letter-spacing: .3em; color: var(--chiaro); opacity: .85; }
+</style>
+</head>
+<body>
+<script src="comune.js"></script>
+<script>
+  // Foto di sfondo al posto dell'icona (proporzioni del riquadro)
+  const FOTO = {
+    "il-locale": { src: "bancone-bottigliera.jpg", alto: 600 },
+    "drinks": { src: "cocktail-tavolino.jpg", alto: 470 },
+  };
+
+  const slug = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim().replace(/[^a-z0-9]+/g, "-");
+  const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const formatta = (s) => esc(s.replace(/\[([^\]]*)\]/g, "$1")).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+
+  function leggiTesti(testo) {
+    const storie = [];
+    let cur = null;
+    for (const r of testo.replace(/\r/g, "").split("\n")) {
+      if (r.startsWith("###")) { cur = { id: slug(r.slice(3)), righe: [] }; storie.push(cur); continue; }
+      if (!cur) continue;
+      if (!cur.righe.length && (r.trim() === "" || r.trim().startsWith("("))) continue; // note e righe vuote iniziali
+      cur.righe.push(r.trim());
+    }
+    for (const s of storie) {
+      while (s.righe.length && s.righe.at(-1) === "") s.righe.pop();
+      s.titolo = s.righe.shift();
+      while (s.righe.length && s.righe[0] === "") s.righe.shift();
+    }
+    return storie;
+  }
+
+  function costruisci(s) {
+    const d = document.createElement("div");
+    d.className = "st"; d.id = s.id; d.dataset.nome = NOMI[s.id] || s.titolo;
+    const f = FOTO[s.id];
+    const testa = f
+      ? `<div class="foto" style="height:${f.alto}px"><img src="${f.src}"></div>`
+      : `<div class="tondo">${ANELLO}<div class="icona">${icona(s.id)}</div></div>`;
+    d.innerHTML = GRANA + `<div class="cornice"></div>` + testa +
+      `<h1>${formatta(s.titolo)}</h1><div class="riga-oro"></div>
+       <div class="testo"><div class="blocco">${s.righe.map((r) => r ? `<p>${formatta(r)}</p>` : `<p class="vuota"></p>`).join("")}</div></div>
+       <div class="piede"><div class="parola"></div><div class="indirizzo">BORGO SANTA CATERINA 24 · BERGAMO</div></div>`;
+    document.body.appendChild(d);
+    // carattere più grande possibile che ci sta (tra 56 e 30 px)
+    const t = d.querySelector(".testo"), bl = d.querySelector(".blocco");
+    for (let fs = 56; fs >= 30; fs -= 1) {
+      t.style.fontSize = fs + "px";
+      if (bl.offsetHeight <= t.clientHeight - 70 && bl.scrollWidth <= t.clientWidth + 1) break;
+    }
+    // titolo su una riga
+    const h = d.querySelector("h1");
+    for (let fs = 86; fs > 50 && h.scrollWidth > h.clientWidth; fs -= 2) h.style.fontSize = fs + "px";
+  }
+
+  window.pronto = (async () => {
+    await document.fonts.load("500 40px M"); await document.fonts.load("700 40px M");
+    const testo = await (await fetch("../Testi prime storie.txt")).text();
+    for (const s of leggiTesti(testo)) costruisci(s);
+    await Promise.all([...document.images].map((i) => i.decode().catch(() => {})));
+    return true;
+  })();
+</script>
+</body>
+</html>
