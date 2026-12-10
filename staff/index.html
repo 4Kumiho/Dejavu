@@ -2662,57 +2662,159 @@
     return true;
   }
 
-  /* ---------- Sincronizza online: voci e ricette di questo tablet su GitHub (shared/menu.json) ---------- */
+  /* ---------- Sincronizza online: TUTTO il tablet su GitHub, in un solo salvataggio (commit) ----------
+     - shared/menu.json: voci, ricette, categorie e prodotti (anche quelli «da verificare», che restano segnati)
+     - shared/img/prodotti-tablet/<id>.jpg: le foto messe dal tablet (si caricano solo quelle nuove o cambiate)
+     - shared/menu-carta.json: il menu cartaceo · backup-tablet/magazzino.json: il magazzino
+     La Cronologia (incassi) NO: il repository è pubblico. «Prendi la versione online» rimette tutto sul tablet. */
+  const CARTELLA_FOTO = "shared/img/prodotti-tablet", MAG_ONLINE = "backup-tablet/magazzino.json";
+  const ERR_CHIAVE = "La chiave di pubblicazione non è valida, è scaduta o non ha il permesso <b>Contents → Read and write</b>: va inserita di nuovo da <b>Visualizza menu → ✏️ Modifica menu cartaceo → 🔑 Chiave di pubblicazione</b>.";
+  async function ghJson(path, opt) {
+    let r;
+    try { r = await ghApi(path, opt ? { ...opt, headers: { "Content-Type": "application/json" } } : {}); }
+    catch { throw new Error("Serve la connessione a internet per sincronizzare."); }
+    if (r.status === 401 || r.status === 403 || (r.status === 404 && opt)) throw new Error(ERR_CHIAVE);
+    if (r.status === 404) return null;
+    if (r.status === 409 || r.status === 422) throw new Error("Il sito è stato cambiato nello stesso momento da un altro dispositivo: riprova.");
+    if (!r.ok) throw new Error(`Errore di GitHub (${r.status}): riprova tra poco.`);
+    return r.json();
+  }
+  const bytesDaBase64 = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+  // impronta che usa git per i file: se è uguale a quella online la foto non si ricarica
+  async function shaGit(b64) {
+    if (!(window.crypto && crypto.subtle)) return "";
+    const dati = bytesDaBase64(b64), testa = new TextEncoder().encode(`blob ${dati.length}\0`);
+    const tutto = new Uint8Array(testa.length + dati.length);
+    tutto.set(testa); tutto.set(dati, testa.length);
+    return [...new Uint8Array(await crypto.subtle.digest("SHA-1", tutto))].map((x) => x.toString(16).padStart(2, "0")).join("");
+  }
+  const testoJson = (o) => JSON.stringify(o, null, 2) + "\n";
+
   async function sincronizzaMenu(b) {
     if (!leggiChiave()) {
       const ok = await conferma({ titolo: "Manca la chiave", ok: "Inserisci la chiave",
-        testo: "Per mettere online il menu serve la <b>chiave di pubblicazione</b> di GitHub. La inserisce una volta sola il titolare." });
+        testo: "Per sincronizzare serve la <b>chiave di pubblicazione</b> di GitHub. La inserisce una volta sola il titolare." });
       if (ok) apriChiaveCarta();
       return;
     }
-    const verificate = MENU.drinks.filter((d) => !daVerificare(d));
-    const prodotti = bottiglie().filter((p) => !daVerificare(p));
-    const nv = MENU.drinks.length - verificate.length + bottiglie().length - prodotti.length;
+    const foto = fotoPersonali();
+    const conFoto = bottiglie().filter((p) => foto[p.id]);
     const ok = await chiediPassword({ titolo: "Sincronizza online", ok: "Sincronizza",
-      testo: `Le <b>${verificate.length} voci</b> con le ricette e i <b>${prodotti.length} prodotti</b> di questo tablet vanno online e diventano la versione ufficiale.` +
-        (nv ? `<br>🕒 <b>${nv} ${nv === 1 ? "aggiunta" : "aggiunte"} del personale da verificare</b> (voci o prodotti) non ${nv === 1 ? "va" : "vanno"} online: prima ${nv === 1 ? "approvala" : "approvale"}.` : "") });
+      testo: `Va online <b>tutto quello che c'è su questo tablet</b>: ${MENU.drinks.length} voci con le ricette, ${bottiglie().length} prodotti,
+        ${conFoto.length} foto, il menu cartaceo e il magazzino. Le aggiunte da verificare restano segnate.<br>
+        La <b>Cronologia degli incassi</b> non va online (il sito è pubblico): per quella usa <b>Scarica copia</b>.` });
     if (!ok) return;
     const testo = b.textContent;
-    b.disabled = true; b.textContent = "Sincronizzo…";
+    const stato = (t) => { b.textContent = t; };
+    b.disabled = true; stato("Sincronizzo…");
     try {
-      let r;
-      try { r = await ghApi(`contents/${GH.menu}?ref=${GH.branch}`); }
-      catch { throw new Error("Serve la connessione a internet per sincronizzare il menu."); }
-      if (r.status === 401 || r.status === 403) throw new Error("La chiave di pubblicazione non è valida o è scaduta: va inserita di nuovo da <b>Visualizza menu → ✏️ Modifica menu cartaceo → 🔑 Chiave di pubblicazione</b>.");
-      if (!r.ok && r.status !== 404) throw new Error(`Non riesco a leggere il menu online (errore ${r.status}).`);
-      const attuale = r.ok ? await r.json() : null;
+      await caricaCarta();
+      const ref = await ghJson(`git/ref/heads/${GH.branch}`);
+      if (!ref) throw new Error(ERR_CHIAVE);
+      const base = ref.object.sha;
+      const commit = await ghJson(`git/commits/${base}`);
+      // qualcun altro ha sincronizzato dopo di noi?
+      const attuale = await ghJson(`contents/${GH.menu}?ref=${base}`);
       let remoto = null;
       try { remoto = attuale ? JSON.parse(daBase64(attuale.content)) : null; } catch {}
       const ultima = leggiSinc();
       if (remoto && remoto.versione && ultima && remoto.versione > ultima) {
         const quando = new Date(remoto.versione).toLocaleString("it-IT", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
-        const ok = await conferma({ titolo: "Il menu online è cambiato", ok: "Metti online il mio", pericolo: true,
-          testo: `Il menu online è stato cambiato da un altro dispositivo il <b>${esc(quando)}</b>.<br>Sincronizzando, quella versione viene sostituita da quella di questo tablet.` });
+        const ok = await conferma({ titolo: "Online c'è una versione più nuova", ok: "Metti online il mio", pericolo: true,
+          testo: `Online c'è una versione sincronizzata da un altro dispositivo il <b>${esc(quando)}</b>.<br>Sincronizzando, viene sostituita da quella di questo tablet.` });
         if (!ok) return;
       }
-      const daPubblicare = { versione: new Date().toISOString(), gruppi: MENU.gruppi || [], categorie: MENU.categorie, drinks: verificate,
-        prodotti };
-      const put = await ghApi(`contents/${GH.menu}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: "Menu (voci e ricette) sincronizzato dall'app", content: aBase64(JSON.stringify(daPubblicare, null, 2) + "\n"),
-          branch: GH.branch, ...(attuale ? { sha: attuale.sha } : {}) }),
-      });
-      if (put.status === 409 || put.status === 422) throw new Error("Il menu online è stato cambiato nello stesso momento da un altro dispositivo: riprova.");
-      if (put.status === 401 || put.status === 403 || put.status === 404) throw new Error("La chiave non ha il permesso di modificare il menu: va inserita di nuovo da <b>🔑 Chiave di pubblicazione</b>.");
-      if (!put.ok) throw new Error(`Sincronizzazione non riuscita (errore ${put.status}).`);
-      scriviSinc(daPubblicare.versione);
-      messaggio("Menu sincronizzato ✓", `Le ${daPubblicare.drinks.length} voci con le ricette e i ${prodotti.length} prodotti di questo tablet sono online.` +
-        (nv ? `<br>🕒 ${nv} da verificare ${nv === 1 ? "è rimasta" : "sono rimaste"} solo su questo tablet.` : ""));
+      const versione = new Date().toISOString();
+      const albero = [];
+      // foto: si caricano quelle nuove o cambiate, si tolgono quelle che non servono più
+      const elenco = (await ghJson(`contents/${CARTELLA_FOTO}?ref=${base}`)) || [];
+      const online = new Map((Array.isArray(elenco) ? elenco : []).filter((f) => f.type === "file").map((f) => [f.name, f.sha]));
+      const prodotti = bottiglie().map((p) => (foto[p.id] ? { ...p, img: `../${CARTELLA_FOTO}/${p.id}.jpg` } : p));
+      const usate = new Set(prodotti.map((p) => p.img || "").filter((i) => i.startsWith(`../${CARTELLA_FOTO}/`)).map((i) => i.split("/").pop()));
+      let n = 0, caricate = 0;
+      for (const p of conFoto) {
+        stato(`Foto ${++n} di ${conFoto.length}…`);
+        const b64 = foto[p.id].split(",")[1], nome = `${p.id}.jpg`;
+        if (online.get(nome) && online.get(nome) === (await shaGit(b64))) continue;
+        const blob = await ghJson("git/blobs", { method: "POST", body: JSON.stringify({ content: b64, encoding: "base64" }) });
+        albero.push({ path: `${CARTELLA_FOTO}/${nome}`, mode: "100644", type: "blob", sha: blob.sha });
+        caricate++;
+      }
+      for (const nome of online.keys()) if (!usate.has(nome)) albero.push({ path: `${CARTELLA_FOTO}/${nome}`, mode: "100644", type: "blob", sha: null });
+      stato("Salvo online…");
+      const menu = { versione, gruppi: MENU.gruppi || [], categorie: MENU.categorie, drinks: MENU.drinks, prodotti };
+      albero.push({ path: GH.menu, mode: "100644", type: "blob", content: testoJson(menu) });
+      if (CARTA) { const c = clona(CARTA); delete c.base; albero.push({ path: GH.menuCarta, mode: "100644", type: "blob", content: testoJson(c) }); }
+      albero.push({ path: MAG_ONLINE, mode: "100644", type: "blob", content: testoJson({ aggiornato: versione, ...magazzino() }) });
+      const tree = await ghJson("git/trees", { method: "POST", body: JSON.stringify({ base_tree: commit.tree.sha, tree: albero }) });
+      const nuovo = await ghJson("git/commits", { method: "POST",
+        body: JSON.stringify({ message: "Sincronizzazione dal tablet: menu, prodotti, foto, menu cartaceo e magazzino", tree: tree.sha, parents: [base] }) });
+      await ghJson(`git/refs/heads/${GH.branch}`, { method: "PATCH", body: JSON.stringify({ sha: nuovo.sha }) });
+      scriviSinc(versione);
+      if (CARTA) { const c = clona(CARTA); c.base = c.aggiornato; salvaCarta(c, false); if (cartaBozza) cartaBozza.base = c.base; }
+      messaggio("Sincronizzato ✓", `Online ora c'è tutto quello che c'è su questo tablet:<br>${MENU.drinks.length} voci con le ricette, ${bottiglie().length} prodotti,
+        ${conFoto.length} foto (${caricate} caricate adesso), il menu cartaceo e il magazzino.`);
     } catch (err) {
-      messaggio("Menu non sincronizzato", err.message || String(err));
+      messaggio("Non sincronizzato", err.message || String(err));
     } finally {
       b.disabled = false; b.textContent = testo;
+    }
+  }
+
+  // «Prendi la versione online»: rimette sul tablet tutto quello che è stato sincronizzato
+  const fotoDaUrl = async (url) => {
+    const r = await fetch(url, { cache: "no-store" });
+    if (!r.ok) throw new Error(r.status);
+    const blob = await r.blob();
+    return new Promise((ok, ko) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = ko; f.readAsDataURL(blob); });
+  };
+  async function prendiOnline(b) {
+    const leggi = async (path, obbligatorio) => {
+      const r = await fetch(`${D.online}${path}?t=${Date.now()}`, { cache: "no-store" });
+      if (!r.ok) { if (obbligatorio) throw new Error(`errore ${r.status}`); return null; }
+      return r.json();
+    };
+    let m, carta, magOnline;
+    try {
+      m = await leggi(GH.menu, true);
+      if (!menuValido(m)) throw new Error("menu non valido");
+      carta = await leggi(GH.menuCarta, false).catch(() => null);
+      magOnline = await leggi(MAG_ONLINE, false).catch(() => null);
+    } catch (err) { return messaggio("Versione online non presa", `Serve la connessione a internet (${esc(err.message)}).`); }
+    const prodotti = Array.isArray(m.prodotti) && m.prodotti.length ? m.prodotti : bottiglie();
+    const conFoto = prodotti.filter((p) => (p.img || "").startsWith(`../${CARTELLA_FOTO}/`));
+    const quando = m.versione ? new Date(m.versione).toLocaleString("it-IT", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+    const ok = await chiediPassword({ titolo: "Prendere la versione online?", ok: "Prendi",
+      testo: `Su questo tablet vengono rimessi quelli online${quando ? ` (sincronizzati il <b>${esc(quando)}</b>)` : ""}:
+        ${m.drinks.length} voci con le ricette, ${prodotti.length} prodotti, ${conFoto.length} foto${carta ? ", il menu cartaceo" : ""}${magOnline ? " e il magazzino" : ""}.<br>
+        Quello che c'è adesso sul tablet e non è stato sincronizzato si perde. Tavoli aperti e Cronologia non cambiano.` });
+    if (!ok) return;
+    const testo = b.textContent;
+    b.disabled = true;
+    try {
+      const nuoveFoto = {};
+      let n = 0, perse = 0;
+      for (const p of conFoto) {
+        b.textContent = `Foto ${++n} di ${conFoto.length}…`;
+        try { nuoveFoto[p.id] = await fotoDaUrl(D.online + p.img.replace(/^\.\.\//, "")); } catch { perse++; }
+      }
+      salvaMenu({ gruppi: m.gruppi || [], categorie: m.categorie, drinks: m.drinks, prodotti: MENU.prodotti || [] });
+      salvaProdotti(prodotti);
+      fotoMie = nuoveFoto;
+      salvaFotoPersonali();
+      if (carta && MenuCarta.valido(carta)) { carta.base = carta.aggiornato || ""; salvaCarta(carta, false); cartaBozza = null; }
+      if (magOnline) {
+        mag = { q: magOnline.q || {}, min: magOnline.min || {}, mov: Array.isArray(magOnline.mov) ? magOnline.mov : [] };
+        salvaMagazzino();
+      }
+      if (m.versione) scriviSinc(m.versione);
+      if (perse) messaggio("Versione online presa", `Tutto rimesso, ma ${perse} foto non si sono scaricate: riprova più tardi con <b>⬇ Prendi la versione online</b>.`);
+      else toast("Presa la versione online");
+    } catch (err) {
+      messaggio("Versione online non presa", esc(err.message || String(err)));
+    } finally {
+      b.disabled = false; b.textContent = testo;
+      if (route().view === "menu") viewMenu();
     }
   }
 
@@ -2836,27 +2938,7 @@
         return viewMenu();
       }
       case "me-sincronizza": return sincronizzaMenu(b);
-      case "me-online": {
-        let m;
-        try {
-          const r = await fetch(`${D.online}${GH.menu}?t=${Date.now()}`, { cache: "no-store" });
-          if (!r.ok) throw new Error(r.status);
-          m = await r.json();
-          if (!menuValido(m)) throw new Error("menu non valido");
-        } catch (err) { return messaggio("Versione online non presa", `Serve la connessione a internet (${esc(err.message)}).`); }
-        const quando = m.versione ? new Date(m.versione).toLocaleString("it-IT", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
-        const ok = await chiediPassword({ titolo: "Prendere la versione online?", ok: "Prendi",
-          testo: `Il menu e i prodotti di questo tablet vengono sostituiti con quelli online (<b>${m.drinks.length} voci</b>${Array.isArray(m.prodotti) ? `, <b>${m.prodotti.length} prodotti</b>` : ""}${quando ? `, sincronizzato il ${esc(quando)}` : ""}).<br>Le modifiche e le voci da verificare di questo tablet si perdono.` });
-        if (!ok) return;
-        try {
-          salvaMenu({ gruppi: m.gruppi || [], categorie: m.categorie, drinks: m.drinks, prodotti: MENU.prodotti || [] });
-          if (Array.isArray(m.prodotti) && m.prodotti.length) salvaProdotti(m.prodotti);
-        }
-        catch (err) { return messaggio("Versione online non presa", esc(err.message)); }
-        if (m.versione) scriviSinc(m.versione);
-        toast("Preso il menu online");
-        return viewMenu();
-      }
+      case "me-online": return prendiOnline(b);
       case "me-categorie": return apriCategorie();
       case "me-cat-add": {
         $("#eCat").insertAdjacentHTML("beforeend", apriCategorie.riga({ nome: "" }));

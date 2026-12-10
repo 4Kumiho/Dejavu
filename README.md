@@ -158,7 +158,7 @@ Stesse regole di **Modifica menu**:
   anche in Magazzino (da contare) ma resta **🕒 da verificare**.
 - **✏️ Modifica** nella scheda del prodotto: cambiare i testi, **eliminare** un prodotto o **✓ Approvarlo** chiede la **password del titolare**.
 - Contare le bottiglie in Magazzino (− / +) non chiede password.
-- I prodotti approvati vanno online con **🌐 Sincronizza online** (in Modifica menu) e tornano su un tablet nuovo con **⬇ Prendi la versione online**.
+- I prodotti, con le foto, vanno online con **🌐 Sincronizza online** (in Modifica menu) e tornano su un tablet nuovo con **⬇ Prendi la versione online**.
 
 ### 9. Mostrare il menu del locale → **Visualizza menu**
 Le pagine del menu cartaceo del Déjà Vu, una sotto l'altra: si scorrono col dito, per farle vedere ai clienti.
@@ -218,13 +218,16 @@ Da **Modifica menu** puoi cambiare tutto senza toccare il codice:
   le categorie, *Carica copia*, *Ripristina originale*, *Prendi la versione online* e *Sincronizza online*.
 - **Approvare una voce**: aprila, controllala, scrivi la password e tocca **✓ Approva**.
 
-#### 🌐 Sincronizza online (copia di sicurezza)
-**🌐 Sincronizza online** mette su internet le voci e le ricette del tablet (file `shared/menu.json` del sito):
-è la versione "congelata" del menu, che resta anche se il tablet si rompe o si perde.
+#### 🌐 Sincronizza online (copia di sicurezza di tutto il tablet)
+**🌐 Sincronizza online** mette su internet **tutto quello che c'è sul tablet**, in un colpo solo:
+voci e ricette, categorie, **I nostri Prodotti** con le **foto** messe dal tablet, il **menu cartaceo** e il **Magazzino**.
+Le aggiunte da verificare vanno online anche loro e restano segnate 🕒. È la versione "congelata": resta anche se il tablet si rompe o si perde.
 - Chiede la password del titolare e serve la **chiave di pubblicazione** (la stessa del menu cartaceo, vedi sopra).
-- Le voci **da verificare non vanno online** finché non vengono approvate.
-- **Su un tablet nuovo**: installa l'app → **Modifica menu → ⬇ Prendi la versione online** → password. Torna il menu dell'ultima sincronizzazione.
-- Conviene sincronizzare ogni volta che si cambiano prezzi o ricette.
+- Le foto si caricano solo la prima volta e quando cambiano: le sincronizzazioni dopo sono veloci.
+- ⚠️ La **Cronologia degli incassi non va online**: il sito è pubblico. Per quella fai **Scarica copia** dalla Cronologia.
+- **Su un tablet nuovo**: installa l'app → **Modifica menu → ⬇ Prendi la versione online** → password. Torna tutto com'era all'ultima sincronizzazione
+  (tavoli aperti e Cronologia non cambiano).
+- Conviene sincronizzare a fine serata o ogni volta che si cambia qualcosa.
 
 <p align="center">
   <img src="docs/screenshots/ipad-menu.jpg" width="420" alt="Sezione Menu">
@@ -371,8 +374,11 @@ Il menu si rimette con **⬇ Prendi la versione online** (se era stato sincroniz
 - `shared/menu.json` è il **menu originale**: è quello che si usa al primo avvio e con *Ripristina originale*.
 - Le modifiche fatte dall'app restano sul tablet (file `dati/menu.json` con la copia `.bak`).
   Cambiare `shared/menu.json` non tocca il menu già modificato su un dispositivo.
-- **Sincronizza online** scrive `shared/menu.json` su `main` con l'API di GitHub (voci e prodotti approvati);
-  le voci e i prodotti aggiunti senza password hanno `"daVerificare": true` e non vengono pubblicati. L'ultima sincronizzazione del tablet è in `dati/menu-sincronizzato.json`.
+- **Sincronizza online** fa **un solo commit** su `main` con la Git Data API di GitHub: `shared/menu.json` (voci e prodotti, anche quelli con
+  `"daVerificare": true`), le foto del tablet in `shared/img/prodotti-tablet/<id>.jpg` (caricate solo se cambiano, tolte se non servono più;
+  nel menu il prodotto ha `img` che punta lì), `shared/menu-carta.json` e `backup-tablet/magazzino.json`. La Cronologia no (repository pubblico).
+  L'ultima sincronizzazione del tablet è in `dati/menu-sincronizzato.json`. Dopo una sincronizzazione fai `git pull` prima di creare un APK:
+  così l'app nuova contiene già tutto quello del tablet.
 - **I nostri Prodotti**: la base sono i `prodotti` di `shared/menu.json` dentro l'app (così le bottiglie nuove arrivano con un aggiornamento),
   più le modifiche fatte sul tablet in `dati/prodotti-modifiche.json` (`aggiunti`, `cambiati`, `tolti`).
 
