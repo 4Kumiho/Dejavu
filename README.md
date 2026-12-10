@@ -152,6 +152,14 @@ Serve soprattutto per i prodotti senza foto (vini, sciroppi…) o per mettere la
 - Le foto scattate restano anche nella galleria del tablet (cartella *Pictures/Deja Vu*).
 - **Togli la mia foto** rimette quella originale (o l'icona, se non c'era).
 
+#### ➕ Aggiungere, modificare, togliere prodotti
+Stesse regole di **Modifica menu**:
+- **+ Nuovo prodotto** (in *I nostri Prodotti* e in *Magazzino*): lo può fare chiunque, senza password. Il prodotto compare subito
+  anche in Magazzino (da contare) ma resta **🕒 da verificare**.
+- **✏️ Modifica** nella scheda del prodotto: cambiare i testi, **eliminare** un prodotto o **✓ Approvarlo** chiede la **password del titolare**.
+- Contare le bottiglie in Magazzino (− / +) non chiede password.
+- I prodotti approvati vanno online con **🌐 Sincronizza online** (in Modifica menu) e tornano su un tablet nuovo con **⬇ Prendi la versione online**.
+
 ### 9. Mostrare il menu del locale → **Visualizza menu**
 Le pagine del menu cartaceo del Déjà Vu, una sotto l'altra: si scorrono col dito, per farle vedere ai clienti.
 Con **−** e **+** in alto a destra cambi la grandezza delle pagine; toccando la percentuale torni al 100%.
@@ -363,10 +371,10 @@ Il menu si rimette con **⬇ Prendi la versione online** (se era stato sincroniz
 - `shared/menu.json` è il **menu originale**: è quello che si usa al primo avvio e con *Ripristina originale*.
 - Le modifiche fatte dall'app restano sul tablet (file `dati/menu.json` con la copia `.bak`).
   Cambiare `shared/menu.json` non tocca il menu già modificato su un dispositivo.
-- **Sincronizza online** scrive `shared/menu.json` su `main` con l'API di GitHub (voci approvate, `prodotti` lasciati come sono online);
-  le voci aggiunte senza password hanno `"daVerificare": true` e non vengono pubblicate. L'ultima sincronizzazione del tablet è in `dati/menu-sincronizzato.json`.
-- **I nostri Prodotti** (`prodotti` in `shared/menu.json`) non si modificano dall'app: si usano sempre quelli di `shared/menu.json`,
-  quindi le bottiglie nuove arrivano sul tablet con un aggiornamento dell'app anche se lì il menu è stato modificato.
+- **Sincronizza online** scrive `shared/menu.json` su `main` con l'API di GitHub (voci e prodotti approvati);
+  le voci e i prodotti aggiunti senza password hanno `"daVerificare": true` e non vengono pubblicati. L'ultima sincronizzazione del tablet è in `dati/menu-sincronizzato.json`.
+- **I nostri Prodotti**: la base sono i `prodotti` di `shared/menu.json` dentro l'app (così le bottiglie nuove arrivano con un aggiornamento),
+  più le modifiche fatte sul tablet in `dati/prodotti-modifiche.json` (`aggiunti`, `cambiati`, `tolti`).
 
 Il **sito** (GitHub Pages) serve a scaricare l'APK, a far sapere al tablet che c'è una nuova versione
 (`android/versione.json`) e a mostrare il menu ai clienti (`menu/`, con `shared/menu-carta.json`).

@@ -1732,7 +1732,8 @@
   }
   function viewProdotti() {
     $("#app").innerHTML = `
-      <div class="page-title"><h2>I nostri Prodotti</h2><span class="sub">${bottiglie().length} prodotti</span></div>
+      <div class="page-title"><h2>I nostri Prodotti</h2><span class="sub">${bottiglie().length} prodotti${prodottiDaVerificare() ? ` · <b>🕒 ${prodottiDaVerificare()} da verificare</b>` : ""}</span>
+        <button class="btn primary" data-action="pr-nuovo">+ Nuovo prodotto</button></div>
       <input class="search" id="prodQ" type="search" placeholder="Cerca bottiglia…" value="${esc(ui.prodQ)}" autocomplete="off">
       <div class="chips" id="prodChips"></div>
       <div class="pgrid" id="prodLista"></div>`;
@@ -1753,7 +1754,7 @@
         <button class="pcard" data-action="apri-prodotto" data-id="${esc(p.id)}">
           ${fotoProdotto(p)}
           ${giacenza(p.id) === null ? "" : `<span class="pq s-${statoMag(p.id)}" title="In magazzino">📦 ${giacenza(p.id)}</span>`}
-          <div class="t"><div class="n">${esc(p.nome)}</div><div class="s">${esc(p.produttore ? p.tipo + " · " + p.produttore : p.tipo)}</div></div>
+          <div class="t"><div class="n">${esc(p.nome)}</div><div class="s">${daVerificare(p) ? "🕒 da verificare · " : ""}${esc(p.produttore ? p.tipo + " · " + p.produttore : p.tipo)}</div></div>
         </button>`).join("")
       : `<div class="empty">Nessun prodotto trovato.</div>`;
   }
@@ -1769,9 +1770,11 @@
       <div class="foto-azioni">
         <button class="btn" data-action="foto-cambia" data-id="${esc(p.id)}">📷 ${fotoPersonali()[p.id] ? "Cambia la foto" : "Metti la tua foto"}</button>
         ${fotoPersonali()[p.id] ? `<button class="btn" data-action="foto-togli" data-id="${esc(p.id)}">Togli la mia foto</button>` : ""}
+        <button class="btn" data-action="pr-modifica" data-id="${esc(p.id)}">✏️ Modifica</button>
       </div>
       <div class="ric-body">
         <h3>${esc(p.nome)}</h3>
+        ${daVerificare(p) ? `<p class="ric-sub" style="margin-top:8px">🕒 Aggiunto dal personale, <b>da verificare</b></p>` : ""}
         ${p.descrizione ? `<p class="ric-sub" style="margin-top:14px">${esc(p.descrizione)}</p>` : ""}
         ${meta ? `<div class="meta">${meta}</div>` : ""}
         <h4>Magazzino</h4>
@@ -1783,6 +1786,138 @@
         ${p.consigliato ? `<h4>Consigliato a chi ama</h4><p class="prod-txt">${esc(p.consigliato)}</p>` : ""}
       </div>`);
   }
+
+  /* ---------- Prodotti modificati su questo tablet ----------
+     I prodotti base sono quelli dentro l'app (shared/menu.json → prodotti): con un aggiornamento dell'app arrivano quelli nuovi.
+     Le modifiche fatte sul tablet stanno in dati/prodotti-modifiche.json: { aggiunti: [...], tolti: [id], cambiati: { id: prodotto } }.
+     Senza password si possono solo AGGIUNGERE prodotti (daVerificare: true); modificarli, toglierli e approvarli chiede la password. */
+  const PROD_FILE = "prodotti-modifiche.json", PROD_KEY = "dejavu.staff.prodotti.modifiche";
+  let PRODOTTI_APP = null;
+  function leggiModProdotti() {
+    try { const o = JSON.parse(APP ? APP.leggiDati(PROD_FILE) : localStorage.getItem(PROD_KEY)); return o && typeof o === "object" ? o : null; } catch { return null; }
+  }
+  function applicaModProdotti(base, mod) {
+    if (!mod) return base;
+    const tolti = new Set(mod.tolti || []), cambiati = { ...(mod.cambiati || {}) };
+    const ids = new Set(base.map((p) => p.id));
+    const nuovi = [];
+    for (const p of mod.aggiunti || []) { if (ids.has(p.id)) cambiati[p.id] = cambiati[p.id] || p; else nuovi.push(p); }
+    return [...base.filter((p) => !tolti.has(p.id)).map((p) => cambiati[p.id] || p), ...nuovi];
+  }
+  // salva la lista completa dei prodotti come differenza da quelli dentro l'app
+  function salvaProdotti(lista) {
+    const base = PRODOTTI_APP || [];
+    const ids = new Set(lista.map((p) => p.id)), perId = new Map(base.map((p) => [p.id, p]));
+    const mod = { tolti: base.filter((p) => !ids.has(p.id)).map((p) => p.id), cambiati: {}, aggiunti: [] };
+    for (const p of lista) {
+      const b = perId.get(p.id);
+      if (!b) mod.aggiunti.push(p);
+      else if (JSON.stringify(b) !== JSON.stringify(p)) mod.cambiati[p.id] = p;
+    }
+    const testo = JSON.stringify(mod);
+    let ok;
+    if (APP) ok = APP.scriviDati(PROD_FILE, testo);
+    else { try { localStorage.setItem(PROD_KEY, testo); ok = true; } catch { ok = false; } }
+    if (!ok) throw new Error("Non sono riuscito a salvare i prodotti sul dispositivo.");
+    MENU.prodotti = lista;
+  }
+  const prodottiDaVerificare = () => bottiglie().filter(daVerificare).length;
+  function idProdotto(nome) {
+    const base = norm(nome).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "prodotto";
+    let id = base, i = 2;
+    while (bottiglie().some((p) => p.id === id)) id = `${base}-${i++}`;
+    return id;
+  }
+  function apriEditorProdotto(id) {
+    const p = id ? bottiglie().find((x) => x.id === id) : null;
+    const v = p || { tipo: ui.prodTipo && ui.prodTipo !== "Tutti" ? ui.prodTipo : "" };
+    const tipi = [...new Set(bottiglie().map((x) => x.tipo).filter(Boolean))];
+    const campo = (name, label, ph = "") => `<label>${label}<input name="${name}" value="${esc(v[name] || "")}" placeholder="${esc(ph)}"></label>`;
+    const area = (name, label, ph = "") => `<label>${label}<textarea name="${name}" rows="3" placeholder="${esc(ph)}">${esc(v[name] || "")}</textarea></label>`;
+    apriFinestra(`
+      <button class="close" data-action="chiudi-finestra" aria-label="Chiudi">✕</button>
+      <form class="dlg editor" id="prForm" autocomplete="off" data-id="${esc(p ? p.id : "")}">
+        <h3>${p ? "Modifica prodotto" : "Nuovo prodotto"}</h3>
+        <div class="egrid">
+          <label style="grid-column: span 2">Nome<input name="nome" value="${esc(v.nome || "")}" placeholder="es. Gin Mare"></label>
+          <label>Tipo<input name="tipo" list="prTipi" value="${esc(v.tipo || "")}" placeholder="es. Gin"></label>
+          ${campo("produttore", "Produttore", "Facoltativo")}
+          ${campo("origine", "Origine", "Facoltativa (es. Spagna)")}
+        </div>
+        <datalist id="prTipi">${tipi.map((t) => `<option value="${esc(t)}">`).join("")}</datalist>
+        ${area("descrizione", "Descrizione breve", "Facoltativa")}
+        ${area("storia", "La storia", "Facoltativa")}
+        ${area("gusto", "Il gusto", "Facoltativo")}
+        ${area("consigliato", "Consigliato a chi ama", "Facoltativo")}
+        <p class="hint">La foto si mette dalla scheda del prodotto con <b>📷 Metti la tua foto</b>.</p>
+        ${!p ? `<p class="hint me-nota">🕒 Il prodotto nuovo resta <b>da verificare</b> finché il titolare non lo approva. Compare subito anche in Magazzino.</p>`
+          : `<div class="me-lucchetto">
+          <p>${daVerificare(p)
+            ? "🕒 Prodotto aggiunto dal personale, <b>da verificare</b>. Il titolare lo approva con la password."
+            : "🔒 Per salvare le modifiche o eliminare il prodotto serve la password del titolare."}</p>
+          <label>Password del titolare (la stessa della Cronologia)<input name="pw" type="password" autocomplete="off"></label>
+        </div>`}
+        <div class="err" id="prErr"></div>
+        <div class="dlg-actions">
+          ${p ? `<button type="button" class="btn danger" data-action="pr-elimina">Elimina prodotto</button><span class="spacer"></span>` : ""}
+          <button type="button" class="btn" data-action="chiudi-finestra">Annulla</button>
+          ${p && daVerificare(p) ? `<button type="submit" class="btn accent" data-approva="1">✓ Approva</button>` : ""}
+          <button type="submit" class="btn primary">${p ? "Salva" : "Aggiungi"}</button>
+        </div>
+      </form>`);
+    $("#box").classList.add("wide");
+    finestraBloccata = true;
+    $("#prForm").addEventListener("submit", (e) => { e.preventDefault(); salvaProdotto(!!(e.submitter && e.submitter.dataset.approva)); });
+    if (!p) $("#prForm [name=nome]").focus();
+  }
+  function prodottiAggiornati() {
+    const v = route().view;
+    if (v === "prodotti") viewProdotti();
+    if (v === "magazzino") viewMagazzino();
+  }
+  async function salvaProdotto(approva = false) {
+    const f = $("#prForm");
+    const val = (n) => f.elements[n].value.trim();
+    const errore = (m) => { $("#prErr").textContent = m; $("#prErr").scrollIntoView({ block: "nearest" }); };
+    const nome = val("nome"), tipo = val("tipo");
+    if (!nome) return errore("Scrivi il nome.");
+    if (!tipo) return errore("Scrivi il tipo (es. Gin, Vodka, Vino).");
+    const id = f.dataset.id;
+    const vecchio = id ? bottiglie().find((x) => x.id === id) : null;
+    if (!vecchio && bottiglie().some((x) => norm(x.nome) === norm(nome))) return errore(`C'è già un prodotto che si chiama «${nome}».`);
+    const p = vecchio ? { ...vecchio } : { id: idProdotto(nome), daVerificare: true, cerca: [nome] };
+    Object.assign(p, { nome, tipo });
+    for (const k of ["produttore", "origine", "descrizione", "storia", "gusto", "consigliato"]) { if (val(k)) p[k] = val(k); else delete p[k]; }
+    if (approva) delete p.daVerificare;
+    if (vecchio && JSON.stringify(vecchio) === JSON.stringify(p)) { chiudiFinestra(null); return toast("Nessuna modifica"); }
+    // senza password si possono solo aggiungere prodotti nuovi
+    if (vecchio && !(await passwordEditor(f, "prErr"))) return;
+    const lista = vecchio ? bottiglie().map((x) => (x.id === id ? p : x)) : [...bottiglie(), p];
+    try { salvaProdotti(lista); } catch (err) { return errore(err.message); }
+    chiudiFinestra(null);
+    toast(approva ? `Approvato «${nome}»` : vecchio ? `Salvato «${nome}»` : `Aggiunto «${nome}»: da verificare`);
+    prodottiAggiornati();
+    apriProdotto(p.id);
+  }
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-action^='pr-']");
+    if (!b) return;
+    switch (b.dataset.action) {
+      case "pr-nuovo": return apriEditorProdotto(null);
+      case "pr-modifica": return apriEditorProdotto(b.dataset.id);
+      case "pr-elimina": {
+        if (!b.classList.contains("fill")) { b.classList.add("fill"); b.textContent = "Tocca ancora per eliminare"; return; }
+        const f = $("#prForm"), id = f.dataset.id;
+        const p = bottiglie().find((x) => x.id === id);
+        if (!(await passwordEditor(f, "prErr"))) { b.textContent = "Elimina prodotto"; b.classList.remove("fill"); return; }
+        try { salvaProdotti(bottiglie().filter((x) => x.id !== id)); }
+        catch (err) { b.textContent = "Elimina prodotto"; b.classList.remove("fill"); $("#prErr").textContent = err.message; return; }
+        chiudiFinestra(null);
+        toast(`Eliminato «${p ? p.nome : ""}»`);
+        return prodottiAggiornati();
+      }
+    }
+  });
 
   /* ---------- Magazzino: le bottiglie chiuse in magazzino, contate a mano con − e + ----------
      C'è una riga per ogni bottiglia di «I nostri Prodotti»: se si aggiunge un prodotto, compare anche qui (da contare).
@@ -1854,7 +1989,7 @@
     return `<div class="magrow s-${s}" id="mr-${id}">
         <button class="mfoto${imgProdotto(p) ? "" : " vuota"}" data-action="apri-prodotto" data-id="${id}" aria-label="Scheda di ${esc(p.nome)}"${imgProdotto(p) ? ` style="background-image:url('${esc(imgProdotto(p))}')"` : ""}>${imgProdotto(p) ? "" : "🍾"}</button>
         <button class="mtxt" data-action="apri-prodotto" data-id="${id}">
-          <span class="n">${esc(p.nome)}</span><span class="s">${esc(p.tipo)}</span>
+          <span class="n">${esc(p.nome)}</span><span class="s">${daVerificare(p) ? "🕒 da verificare · " : ""}${esc(p.tipo)}</span>
           ${STATO_MAG[s] ? `<span class="stato s-${s}">${STATO_MAG[s]}</span>` : ""}
         </button>
         ${controlliMag(p)}
@@ -1887,6 +2022,7 @@
     $("#app").innerHTML = `
       <div class="page-title"><h2>Magazzino</h2><span class="sub" id="magSub"></span>
         <div class="zoom">
+          <button class="btn" data-action="pr-nuovo">+ Nuovo prodotto</button>
           <button class="btn" data-action="mag-storico">Movimenti</button>
           <button class="btn accent" data-action="mag-ordine">Lista ordine</button>
         </div>
@@ -1902,7 +2038,8 @@
   function intestaMag() {
     const tot = bottiglie().reduce((s, p) => s + (giacenza(p.id) || 0), 0);
     const ord = daOrdinare().length, nonc = nonContate().length;
-    $("#magSub").textContent = `${quante(tot)}${ord ? ` · ${ord} da ordinare` : ""}`;
+    const nv = prodottiDaVerificare();
+    $("#magSub").textContent = `${quante(tot)}${ord ? ` · ${ord} da ordinare` : ""}${nv ? ` · 🕒 ${nv} da verificare` : ""}`;
     $("#magAiuto").innerHTML = nonc
       ? `Prima volta? Fai l'inventario: tocca il numero di ogni bottiglia e scrivi quante ce ne sono (${nonc} da contare). Poi usa <b>−</b> quando ne prendi una per il banco e <b>+</b> quando arriva la consegna.`
       : `Tocca <b>−</b> quando prendi una bottiglia per il banco, <b>+</b> quando arriva la consegna, oppure il numero per scriverlo.`;
@@ -2492,6 +2629,7 @@
   }
 
   /* ---------- Password del titolare nel menu ----------
+     Vale lo stesso per «I nostri Prodotti» e il Magazzino (vedi «Prodotti modificati su questo tablet»).
      Senza password il personale può solo AGGIUNGERE voci: restano «da verificare» (daVerificare: true)
      finché il titolare non le approva. Modificare o togliere le altre voci, le categorie, caricare una copia,
      ripristinare l'originale e sincronizzare online chiedono la password. */
@@ -2508,9 +2646,9 @@
     try { localStorage.setItem(SINC_KEY, testo); return true; } catch { return false; }
   }
   // nell'editor della voce: controlla la password scritta nel campo «pw»
-  async function passwordEditor(f) {
+  async function passwordEditor(f, errId = "meErr") {
     const campo = f.elements.pw;
-    const err = (m) => { $("#meErr").textContent = m; campo.focus(); campo.scrollIntoView({ block: "center" }); };
+    const err = (m) => { document.getElementById(errId).textContent = m; campo.focus(); campo.scrollIntoView({ block: "center" }); };
     if (!campo.value) { err("Serve la password del titolare."); return false; }
     if (!(await passwordGiusta(campo.value))) { campo.value = ""; err("Password sbagliata."); return false; }
     return true;
@@ -2533,10 +2671,11 @@
       return;
     }
     const verificate = MENU.drinks.filter((d) => !daVerificare(d));
-    const nv = MENU.drinks.length - verificate.length;
+    const prodotti = bottiglie().filter((p) => !daVerificare(p));
+    const nv = MENU.drinks.length - verificate.length + bottiglie().length - prodotti.length;
     const ok = await chiediPassword({ titolo: "Sincronizza online", ok: "Sincronizza",
-      testo: `Le <b>${verificate.length} voci</b> e le ricette di questo tablet vanno online e diventano la versione ufficiale del menu.` +
-        (nv ? `<br>🕒 <b>${nv} ${nv === 1 ? "voce aggiunta" : "voci aggiunte"} dal personale da verificare</b> non ${nv === 1 ? "va" : "vanno"} online: prima ${nv === 1 ? "approvala" : "approvale"}.` : "") });
+      testo: `Le <b>${verificate.length} voci</b> con le ricette e i <b>${prodotti.length} prodotti</b> di questo tablet vanno online e diventano la versione ufficiale.` +
+        (nv ? `<br>🕒 <b>${nv} ${nv === 1 ? "aggiunta" : "aggiunte"} del personale da verificare</b> (voci o prodotti) non ${nv === 1 ? "va" : "vanno"} online: prima ${nv === 1 ? "approvala" : "approvale"}.` : "") });
     if (!ok) return;
     const testo = b.textContent;
     b.disabled = true; b.textContent = "Sincronizzo…";
@@ -2557,8 +2696,7 @@
         if (!ok) return;
       }
       const daPubblicare = { versione: new Date().toISOString(), gruppi: MENU.gruppi || [], categorie: MENU.categorie, drinks: verificate,
-        // «I nostri Prodotti» non si modificano dall'app: restano quelli già online
-        prodotti: (remoto && Array.isArray(remoto.prodotti) ? remoto.prodotti : MENU.prodotti) || [] };
+        prodotti };
       const put = await ghApi(`contents/${GH.menu}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
@@ -2569,7 +2707,7 @@
       if (put.status === 401 || put.status === 403 || put.status === 404) throw new Error("La chiave non ha il permesso di modificare il menu: va inserita di nuovo da <b>🔑 Chiave di pubblicazione</b>.");
       if (!put.ok) throw new Error(`Sincronizzazione non riuscita (errore ${put.status}).`);
       scriviSinc(daPubblicare.versione);
-      messaggio("Menu sincronizzato ✓", `Le ${daPubblicare.drinks.length} voci e le ricette di questo tablet sono online.` +
+      messaggio("Menu sincronizzato ✓", `Le ${daPubblicare.drinks.length} voci con le ricette e i ${prodotti.length} prodotti di questo tablet sono online.` +
         (nv ? `<br>🕒 ${nv} da verificare ${nv === 1 ? "è rimasta" : "sono rimaste"} solo su questo tablet.` : ""));
     } catch (err) {
       messaggio("Menu non sincronizzato", err.message || String(err));
@@ -2708,9 +2846,12 @@
         } catch (err) { return messaggio("Versione online non presa", `Serve la connessione a internet (${esc(err.message)}).`); }
         const quando = m.versione ? new Date(m.versione).toLocaleString("it-IT", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
         const ok = await chiediPassword({ titolo: "Prendere la versione online?", ok: "Prendi",
-          testo: `Il menu di questo tablet viene sostituito con quello online (<b>${m.drinks.length} voci</b>${quando ? `, sincronizzato il ${esc(quando)}` : ""}).<br>Le modifiche e le voci da verificare di questo tablet si perdono.` });
+          testo: `Il menu e i prodotti di questo tablet vengono sostituiti con quelli online (<b>${m.drinks.length} voci</b>${Array.isArray(m.prodotti) ? `, <b>${m.prodotti.length} prodotti</b>` : ""}${quando ? `, sincronizzato il ${esc(quando)}` : ""}).<br>Le modifiche e le voci da verificare di questo tablet si perdono.` });
         if (!ok) return;
-        try { salvaMenu({ gruppi: m.gruppi || [], categorie: m.categorie, drinks: m.drinks, prodotti: MENU.prodotti || [] }); }
+        try {
+          salvaMenu({ gruppi: m.gruppi || [], categorie: m.categorie, drinks: m.drinks, prodotti: MENU.prodotti || [] });
+          if (Array.isArray(m.prodotti) && m.prodotti.length) salvaProdotti(m.prodotti);
+        }
         catch (err) { return messaggio("Versione online non presa", esc(err.message)); }
         if (m.versione) scriviSinc(m.versione);
         toast("Preso il menu online");
@@ -3623,7 +3764,8 @@
     }
     // «I nostri Prodotti» non si modificano dall'app: sempre quelli dell'app installata (shared/menu.json),
     // così con un aggiornamento dell'app arrivano le bottiglie nuove anche se il menu è stato modificato
-    if (originale && originale.prodotti) MENU.prodotti = originale.prodotti;
+    // più le modifiche fatte sul tablet (prodotti aggiunti, cambiati o tolti)
+    if (originale && originale.prodotti) { PRODOTTI_APP = originale.prodotti; MENU.prodotti = applicaModProdotti(originale.prodotti, leggiModProdotti()); }
     paneIniziale();
     render();
   }
