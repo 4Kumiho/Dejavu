@@ -170,10 +170,65 @@
   .zoom .zoom-v { min-width: 84px; padding: 0 12px; letter-spacing: .04em; font-size: 14px; }
   .page-title .zoom .btn { margin-left: 0; }
   .carta { display: flex; flex-direction: column; align-items: center; gap: 24px; padding-bottom: 24px; }
-  .carta img {
-    display: block; width: min(var(--pagina, 820px), 100%); height: auto; aspect-ratio: 1 / 1;
-    border-radius: 6px; border: 1px solid var(--line-2); background: var(--panel);
+  .cpag { position: relative; width: min(var(--pagina, 820px), 100%); aspect-ratio: 1 / 1;
+          border-radius: 6px; border: 1px solid var(--line-2); background: var(--panel); overflow: hidden; }
+  .cpag img { display: block; width: 100%; height: 100%; }
+  .cpag:not(.pronta) img { visibility: hidden; }
+  .cpag:not(.pronta)::after { content: "…"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 28px; }
+  .cpag-png { position: absolute; right: 10px; bottom: 10px; background: rgba(0,0,0,.6); color: #fff; border-color: rgba(255,255,255,.35); opacity: .85; }
+  .me-tools a.btn { display: inline-flex; align-items: center; text-decoration: none; color: inherit; }
+  .me-tools a.btn.primary { color: var(--dv-black); }
+  .page-title a.btn { margin-left: auto; display: inline-flex; align-items: center; text-decoration: none; color: inherit; }
+
+  /* ---------- Modifica menu cartaceo ---------- */
+  .ced { display: grid; grid-template-columns: 220px minmax(0, 1fr) minmax(300px, 400px); gap: 18px; align-items: start; padding-bottom: 40px; }
+  .ced-pagine { display: flex; flex-direction: column; gap: 6px; }
+  .ced-pag {
+    display: flex; gap: 10px; align-items: center; text-align: left; padding: 10px 12px; min-height: 48px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px; color: var(--text);
   }
+  .ced-pag.on { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+  .ced-pag .num { color: var(--muted); font-size: 12px; width: 18px; flex: none; }
+  .ced-pag .t { font-size: 14px; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; }
+  .ced-pagine .btn { margin-top: 4px; }
+  .dlg.ced-form { padding: 0; }
+  .ced-form h3 { font-size: 24px; }
+  .ced-azioni { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 4px; }
+  .ced-anteprima { position: sticky; top: 84px; }
+  .ced-anteprima canvas { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; border-radius: 8px; border: 1px solid var(--line-2); background: var(--panel); }
+  .ced-avviso { color: var(--warn, #f0b35b); font-size: 13px; line-height: 1.4; margin-top: 8px; min-height: 18px; }
+  .ced-mod { color: var(--warn, #f0b35b); font-weight: 600; }
+  .erow.crow { flex-wrap: wrap; padding: 8px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.02); }
+  .erow.crow select { margin-top: 0 !important; padding: 8px 10px !important; font-size: 14px !important; width: auto !important; }
+  .erow.crow [data-f="testo"] { flex: 1 1 100%; order: -1; }
+  .erow.crow [data-f="stile"] { flex: 1 1 150px; }
+  .erow.crow [data-f="colore"] { flex: 0 1 110px; }
+  .erow.crow .mv, .erow.crow .x { min-height: 40px; }
+  .erow.crow input:disabled, .erow.crow select:disabled { opacity: .35; }
+  .erow.crow .cb { flex: none; display: flex; align-items: center; gap: 4px; margin: 0 !important; padding: 0 8px; border: 1px solid var(--line); border-radius: 10px;
+              letter-spacing: 0 !important; font-size: 14px !important; color: var(--text) !important; }
+  .erow.crow .cb input, .cb-riga input { display: inline-block; width: 18px; height: 18px; margin: 0 !important; padding: 0 !important; accent-color: var(--accent); }
+  .dlg label.cb-riga { display: flex; align-items: center; gap: 10px; margin-top: 12px; cursor: pointer; }
+  .ced-form code { background: var(--dv-black); padding: 1px 6px; border-radius: 6px; color: var(--text); }
+  @media (max-width: 1180px) {
+    .ced { grid-template-columns: 190px minmax(0, 1fr); }
+    .ced-anteprima { grid-column: 2; grid-row: 1; position: static; max-width: 420px; }
+    .ced-form { grid-column: 2; }
+    .ced-pagine { grid-row: 1 / span 2; }
+  }
+  @media (max-width: 700px) {
+    .ced { grid-template-columns: minmax(0, 1fr); }
+    .ced-pagine { grid-row: auto; flex-direction: row; overflow-x: auto; padding-bottom: 6px; }
+    .ced-pag { flex: none; max-width: 180px; }
+    .ced-pagine .btn { flex: none; margin-top: 0; }
+    .ced-anteprima, .ced-form { grid-column: 1; grid-row: auto; max-width: none; }
+  }
+
+  /* QR code */
+  .qr-dlg { text-align: center; }
+  .qr-img { display: block; width: min(300px, 80%); margin: 14px auto 6px; border-radius: 12px; background: #fff; }
+  .qr-url { font-size: 13px; word-break: break-all; }
+  .qr-azioni { flex-wrap: wrap; }
 
   /* ---------- Ricette ---------- */
   .rgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
@@ -723,6 +778,7 @@
   <div class="avviso" id="avviso" role="status"><span id="avvisoTesto"></span><button class="btn" id="avvisoBtn">Aggiorna</button></div>
 
 <script src="../shared/config.js"></script>
+<script src="../shared/menu-carta.js"></script>
 <script>
 (function () {
   const D = window.DEJAVU;
@@ -866,7 +922,7 @@
   function route() {
     const h = location.hash.slice(1);
     if (h.startsWith("tavolo/")) return { view: "tavolo", id: decodeURIComponent(h.slice(7)) };
-    if (h === "ricette" || h === "tavoli" || h === "menu" || h === "prodotti" || h === "magazzino" || h === "cronologia" || h === "carta") return { view: h };
+    if (h === "ricette" || h === "tavoli" || h === "menu" || h === "prodotti" || h === "magazzino" || h === "cronologia" || h === "carta" || h === "carta-modifica") return { view: h };
     return { view: "home" };
   }
   function paneIniziale() {
@@ -882,7 +938,7 @@
     document.body.classList.toggle("home", r.view === "home");
     if (r.view !== "home") clearInterval(slideTimer);
     $("#tabRicette").classList.toggle("on", r.view === "ricette");
-    $("#tabCarta").classList.toggle("on", r.view === "carta");
+    $("#tabCarta").classList.toggle("on", r.view === "carta" || r.view === "carta-modifica");
     $("#tabMenu").classList.toggle("on", r.view === "menu");
     $("#tabMagazzino").classList.toggle("on", r.view === "magazzino");
     $("#tabCronologia").classList.toggle("on", r.view === "cronologia");
@@ -894,6 +950,7 @@
     if (r.view === "magazzino") return viewMagazzino();
     if (r.view === "cronologia") return viewCronologia();
     if (r.view === "carta") return viewCarta();
+    if (r.view === "carta-modifica") return viewCartaModifica();
     if (r.view === "tavolo") {
       const t = tavoloById(r.id);
       if (!t) { location.replace("#tavoli"); return viewTavoli(); }
@@ -968,7 +1025,7 @@
           <a class="hcard" href="#carta">
             <span class="k dv-caps">Menu cartaceo</span>
             <h3>Visualizza menu</h3>
-            <div class="v">Il menu del locale · <b>${pagineCarta.length}</b> pagine</div>
+            <div class="v" id="cartaPagine">Il menu del locale${CARTA ? ` · <b>${CARTA.pagine.length}</b> pagine` : ""}</div>
           </a>
           <a class="hcard" href="#menu">
             <span class="k dv-caps">Gestione</span>
@@ -992,26 +1049,109 @@
     requestAnimationFrame(() => requestAnimationFrame(() => mostraSlide(0)));
   }
 
+  /* ---------- Menu cartaceo: i dati (shared/menu-carta.json) ----------
+     Le pagine si disegnano con shared/menu-carta.js. Il menu modificato resta salvato SU QUESTO DISPOSITIVO
+     (nell'app Android nel file dati/menu-carta.json, nel browser nella sua memoria); «Pubblica online»
+     lo manda su GitHub (con la chiave inserita sul tablet) e i clienti lo vedono con il QR code.
+     Il campo «base» ricorda da quale versione online è partita la copia del tablet. */
+  MenuCarta.base = "../shared/";
+  const CARTA_ORIGINALE = "../shared/menu-carta.json";
+  const CARTA_FILE = "menu-carta.json", CARTA_KEY = "dejavu.staff.menu-carta";
+  function leggiCartaSalvata() {
+    try { const c = JSON.parse(APP ? APP.leggiDati(CARTA_FILE) : localStorage.getItem(CARTA_KEY)); return MenuCarta.valido(c) ? c : null; } catch { return null; }
+  }
+  let CARTA = leggiCartaSalvata();
+  let cartaBozza = null;            // le modifiche in corso nell'editor (non ancora salvate)
+  async function cartaDa(url) {
+    const r = await fetch(`${url}?t=${Date.now()}`, { cache: "no-store" });
+    if (!r.ok) throw new Error(`errore ${r.status}`);
+    const c = await r.json();
+    if (!MenuCarta.valido(c)) throw new Error("il file del menu non è valido");
+    c.base = c.aggiornato || "";
+    return c;
+  }
+  async function caricaCarta() {
+    if (!CARTA) { try { CARTA = await cartaDa(CARTA_ORIGINALE); } catch {} }
+    return CARTA;
+  }
+  // al primo avvio si parte dal menu cartaceo dentro l'app (la scheda della pagina iniziale si aggiorna da sola)
+  if (!CARTA) caricaCarta().then((c) => { const el = $("#cartaPagine"); if (c && el) el.innerHTML = `Il menu del locale · <b>${c.pagine.length}</b> pagine`; });
+  // salva sul dispositivo; con aggiorna=false non cambia la data (es. dopo aver preso la versione online)
+  function salvaCarta(nuova, aggiorna = true) {
+    if (aggiorna) nuova.aggiornato = new Date().toISOString();
+    const testo = JSON.stringify(nuova, null, 2);
+    let ok = false;
+    if (APP) ok = APP.scriviDati(CARTA_FILE, testo);
+    else { try { localStorage.setItem(CARTA_KEY, testo); ok = true; } catch {} }
+    if (!ok) throw new Error("Non sono riuscito a salvare il menu cartaceo sul dispositivo.");
+    CARTA = nuova;
+  }
+  const pagineCarta = () => (CARTA ? CARTA.pagine : []);
+  const cartaModificata = () => !!(cartaBozza && CARTA && JSON.stringify(cartaBozza.pagine) !== JSON.stringify(CARTA.pagine));
+  const titoloPagina = (p, i) => p.immagine ? (p.immagine === "chiusura" ? "Pagina di chiusura" : "Copertina")
+    : (String(p.titolo || "").replace(/\n/g, " ").trim() || `Pagina ${i + 1}`);
+
+  // immagini delle pagine già disegnate (si ridisegna solo una pagina cambiata)
+  const immaginiCarta = new Map();
+  async function immaginePagina(p) {
+    const k = JSON.stringify(p);
+    if (immaginiCarta.has(k)) return immaginiCarta.get(k);
+    const c = await MenuCarta.disegna(p);
+    const url = URL.createObjectURL(await MenuCarta.blob(c, "image/jpeg", 0.9));
+    immaginiCarta.set(k, url);
+    if (immaginiCarta.size > 60) { const [k0, u0] = immaginiCarta.entries().next().value; URL.revokeObjectURL(u0); immaginiCarta.delete(k0); }
+    return url;
+  }
+
   /* ---------- Visualizza menu: le pagine del menu cartaceo, una sotto l'altra, con lo zoom ---------- */
-  const pagineCarta = [].concat(D.menuCartaceo || []);
   const LIVELLI_ZOOM = [0.5, 0.65, 0.8, 1, 1.25, 1.5];
   const ZOOM_KEY = "dejavu.staff.zoom-menu";
   let zoomCarta = (() => { try { const z = +localStorage.getItem(ZOOM_KEY); return z >= 0 && z < LIVELLI_ZOOM.length && localStorage.getItem(ZOOM_KEY) !== null ? z : 3; } catch { return 3; } })();
   function viewCarta() {
+    if (!CARTA) {
+      $("#app").innerHTML = `<div class="empty"><div class="big">📄</div>Carico il menu…</div>`;
+      caricaCarta().then((c) => {
+        if (route().view !== "carta") return;
+        if (c) viewCarta();
+        else $("#app").innerHTML = `<div class="empty"><div class="big">📄</div>Non riesco a caricare il menu cartaceo.</div>`;
+      });
+      return;
+    }
+    const pagine = pagineCarta();
+    const agg = CARTA.aggiornato ? new Date(CARTA.aggiornato).toLocaleString("it-IT", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "";
     $("#app").innerHTML = `
       <div class="page-title">
         <h2>Menu del locale</h2>
-        <span class="sub">${pagineCarta.length} pagine</span>
+        <span class="sub">${pagine.length} pagine${agg ? ` · aggiornato il ${esc(agg)}` : ""}</span>
         <div class="zoom">
           <button class="btn icona" data-action="zoom" data-passo="-1" aria-label="Rimpicciolisci">−</button>
           <button class="btn zoom-v" data-action="zoom" data-passo="0" aria-label="Zoom normale"></button>
           <button class="btn icona" data-action="zoom" data-passo="1" aria-label="Ingrandisci">+</button>
         </div>
       </div>
-      ${pagineCarta.length
-        ? `<div class="carta">${pagineCarta.map((f, i) => `<img src="${esc(f)}" alt="Pagina ${i + 1} del menu" loading="${i < 2 ? "eager" : "lazy"}">`).join("")}</div>`
-        : `<div class="empty"><div class="big">📄</div>Il menu cartaceo non è incluso in questa versione dell'app.</div>`}`;
+      <div class="me-tools">
+        <a class="btn primary" href="#carta-modifica">✏️ Modifica menu cartaceo</a>
+        <button class="btn" data-action="carta-pdf">⬇ Scarica PDF</button>
+        <button class="btn" data-action="carta-qr">📱 QR code per i clienti</button>
+      </div>
+      ${cartaModificata() ? `<div class="banner"><span>Ci sono <b>modifiche non salvate</b> al menu cartaceo.</span>
+        <a class="btn" href="#carta-modifica">Continua a modificare</a></div>` : ""}
+      <div class="carta">${pagine.map((p, i) => `
+        <div class="cpag" id="cpag-${i}">
+          <img alt="Pagina ${i + 1} del menu: ${esc(titoloPagina(p, i))}">
+          <button class="btn small cpag-png" data-action="carta-png" data-i="${i}" aria-label="Scarica la pagina ${i + 1}">⬇ Immagine</button>
+        </div>`).join("")}</div>`;
     applicaZoom();
+    (async () => {
+      for (let i = 0; i < pagine.length; i++) {
+        let url;
+        try { url = await immaginePagina(pagine[i]); } catch { continue; }
+        const img = document.querySelector(`#cpag-${i} img`);
+        if (!img || route().view !== "carta") return;
+        img.src = url;
+        img.closest(".cpag").classList.add("pronta");
+      }
+    })();
   }
   function applicaZoom() {
     // larghezza di una pagina: 820 px al 100%, mai più larga dello schermo
@@ -1022,6 +1162,440 @@
     document.querySelector('[data-action=zoom][data-passo="-1"]').disabled = zoomCarta === 0;
     document.querySelector('[data-action=zoom][data-passo="1"]').disabled = zoomCarta === LIVELLI_ZOOM.length - 1;
   }
+
+  /* ---------- Modifica menu cartaceo ---------- */
+  function viewCartaModifica() {
+    if (!CARTA) {
+      $("#app").innerHTML = `<div class="empty"><div class="big">📄</div>Carico il menu…</div>`;
+      caricaCarta().then((c) => { if (route().view === "carta-modifica" && c) viewCartaModifica(); });
+      return;
+    }
+    if (!cartaBozza) cartaBozza = clona(CARTA);
+    const n = cartaBozza.pagine.length;
+    if (!(ui.cartaPag >= 0 && ui.cartaPag < n)) ui.cartaPag = Math.min(1, n - 1);
+    $("#app").innerHTML = `
+      <div class="page-title">
+        <h2>Modifica menu cartaceo</h2>
+        <span class="sub" id="cedStato"></span>
+        <a class="btn" href="#carta">← Torna al menu</a>
+      </div>
+      <div class="me-tools">
+        <button class="btn primary" data-action="carta-salva">Salva</button>
+        <button class="btn accent" data-action="carta-pubblica">🌐 Pubblica online</button>
+        <button class="btn" data-action="carta-annulla">Annulla modifiche</button>
+        <button class="btn" data-action="carta-online">Prendi la versione online</button>
+        <button class="btn" data-action="carta-originale">Torna all'originale</button>
+        <button class="btn" data-action="carta-chiave">🔑 Chiave di pubblicazione</button>
+      </div>
+      <div class="ced">
+        <aside class="ced-pagine" id="cedPagine"></aside>
+        <form class="dlg editor ced-form" id="cedForm" autocomplete="off" onsubmit="return false"></form>
+        <aside class="ced-anteprima">
+          <canvas id="cedCanvas" width="1080" height="1080" aria-label="Anteprima della pagina"></canvas>
+          <div class="ced-avviso" id="cedAvviso"></div>
+        </aside>
+      </div>`;
+    listaPagineCarta();
+    formPaginaCarta();
+    anteprimaCarta(true);
+  }
+  function statoCarta() {
+    const el = $("#cedStato");
+    if (!el) return;
+    const agg = CARTA.aggiornato ? new Date(CARTA.aggiornato).toLocaleString("it-IT", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "";
+    const online = CARTA.base && CARTA.base === CARTA.aggiornato;
+    el.innerHTML = cartaModificata() ? `<b class="ced-mod">● Modifiche non salvate</b>`
+      : `Salvato${agg ? ` il ${esc(agg)}` : ""}${online ? " · uguale alla versione online" : " · non ancora pubblicato"}`;
+  }
+  function listaPagineCarta() {
+    $("#cedPagine").innerHTML = cartaBozza.pagine.map((p, i) => `
+        <button type="button" class="ced-pag ${i === ui.cartaPag ? "on" : ""}" data-action="carta-pag" data-i="${i}">
+          <span class="num">${i + 1}</span><span class="t">${esc(titoloPagina(p, i))}</span>
+        </button>`).join("") + `
+      <button type="button" class="btn small" data-action="carta-pag-nuova">+ Nuova pagina</button>
+      <button type="button" class="btn small" data-action="carta-pag-fissa">+ Copertina / chiusura</button>`;
+    statoCarta();
+  }
+  const opzioni = (lista, sel) => Object.entries(lista).map(([k, v]) => `<option value="${k}" ${k === sel ? "selected" : ""}>${esc(v)}</option>`).join("");
+  function rigaCarta(r, k) {
+    const spazio = r.stile === "spazio";
+    const stili = Object.fromEntries(Object.entries(MenuCarta.STILI).map(([k2, v]) => [k2, v.nome]));
+    return `<div class="erow crow" data-k="${k}">
+      <button type="button" class="mv" data-action="carta-riga-su" aria-label="Sposta su">↑</button>
+      <button type="button" class="mv" data-action="carta-riga-giu" aria-label="Sposta giù">↓</button>
+      <select data-f="stile" aria-label="Stile">${opzioni(stili, r.stile || "normale")}</select>
+      <input data-f="testo" value="${esc(r.testo || "")}" placeholder="${spazio ? "(spazio vuoto)" : "Testo della riga"}" ${spazio ? "disabled" : ""} aria-label="Testo">
+      <select data-f="colore" aria-label="Colore" ${spazio ? "disabled" : ""}>${opzioni(MenuCarta.NOMI_COLORI, r.colore || "nero")}</select>
+      <label class="cb" title="Tutta la riga in grassetto"><input type="checkbox" data-f="grassetto" ${r.grassetto ? "checked" : ""} ${spazio ? "disabled" : ""}><b>G</b></label>
+      <button type="button" class="mv" data-action="carta-riga-dopo" aria-label="Aggiungi una riga sotto">＋</button>
+      <button type="button" class="x" data-action="carta-riga-del" aria-label="Togli la riga">✕</button>
+    </div>`;
+  }
+  function formPaginaCarta() {
+    const i = ui.cartaPag, p = cartaBozza.pagine[i], n = cartaBozza.pagine.length;
+    const azioni = `<div class="ced-azioni">
+        <button type="button" class="btn small" data-action="carta-pag-su" ${i ? "" : "disabled"}>↑ Sposta su</button>
+        <button type="button" class="btn small" data-action="carta-pag-giu" ${i < n - 1 ? "" : "disabled"}>↓ Sposta giù</button>
+        <button type="button" class="btn small" data-action="carta-pag-duplica">Duplica</button>
+        <button type="button" class="btn small danger" data-action="carta-pag-elimina" ${n > 1 ? "" : "disabled"}>Elimina pagina</button>
+      </div>`;
+    $("#cedForm").innerHTML = p.immagine ? `
+      <h3>Pagina ${i + 1}</h3>${azioni}
+      <label>Pagina fissa<select name="immagine">${opzioni({ apertura: "Copertina (logo)", chiusura: "Chiusura (partite dell'Atalanta)" }, p.immagine)}</select></label>
+      <p class="hint">Queste pagine sono immagini già pronte: si possono solo spostare o togliere.</p>` : `
+      <h3>Pagina ${i + 1}</h3>${azioni}
+      <label>Titolo (scritto a mano; vai a capo per farlo su due righe)<textarea name="titolo" rows="2">${esc(p.titolo || "")}</textarea></label>
+      <label>Sottotitolo (facoltativo)<input name="sottotitolo" value="${esc(p.sottotitolo || "")}" placeholder="es. Cocktail Premium **10 €**"></label>
+      <label class="cb-riga"><input type="checkbox" name="sottotitoloAMano" ${p.sottotitoloAMano ? "checked" : ""}> Sottotitolo scritto a mano</label>
+      <h4>Righe</h4>
+      <p class="hint">Ogni riga è centrata nella pagina. Metti tra <b>**asterischi**</b> le parti in grassetto (es. <code>NEGRONI **10 €**</code>).
+        La grandezza del testo si adatta da sola per far stare tutto nella pagina.</p>
+      <div id="cedRighe">${(p.righe || []).map(rigaCarta).join("")}</div>
+      <button type="button" class="btn small add" data-action="carta-riga-nuova">+ Aggiungi riga</button>`;
+  }
+  // legge il modulo e aggiorna la bozza
+  function leggiFormCarta() {
+    const f = $("#cedForm");
+    const p = cartaBozza.pagine[ui.cartaPag];
+    if (!f || !p) return;
+    if (p.immagine) { p.immagine = f.elements.immagine.value; return; }
+    p.titolo = f.elements.titolo.value.replace(/\r/g, "").replace(/\n{2,}/g, "\n").trim();
+    const sotto = f.elements.sottotitolo.value.trim();
+    if (sotto) p.sottotitolo = sotto; else delete p.sottotitolo;
+    if (f.elements.sottotitoloAMano.checked) p.sottotitoloAMano = true; else delete p.sottotitoloAMano;
+    p.righe = [...f.querySelectorAll("#cedRighe .crow")].map((el) => {
+      const v = (n) => el.querySelector(`[data-f=${n}]`);
+      const r = { stile: v("stile").value };
+      if (r.stile === "spazio") return r;
+      r.testo = v("testo").value;
+      if (v("colore").value !== "nero") r.colore = v("colore").value;
+      if (v("grassetto").checked) r.grassetto = true;
+      return r;
+    });
+  }
+  let anteprimaTimer = null, anteprimaN = 0;
+  function anteprimaCarta(subito) {
+    clearTimeout(anteprimaTimer);
+    anteprimaTimer = setTimeout(async () => {
+      const c = $("#cedCanvas");
+      const p = cartaBozza && cartaBozza.pagine[ui.cartaPag];
+      if (!c || !p) return;
+      const n = ++anteprimaN;
+      const tmp = await MenuCarta.disegna(clona(p));
+      if (n !== anteprimaN || !document.body.contains(c)) return;
+      c.getContext("2d").drawImage(tmp, 0, 0);
+      const s = tmp.info || {};
+      $("#cedAvviso").innerHTML = s.esce ? "⚠️ Il testo non ci sta nella pagina: togli qualche riga o dividi la pagina in due."
+        : s.scala < 0.72 ? "⚠️ Il testo è diventato piccolo: forse conviene dividere la pagina in due." : "";
+    }, subito ? 0 : 180);
+  }
+  function cartaCambiata(ridisegnaForm) {
+    if (ridisegnaForm) formPaginaCarta();
+    listaPagineCarta();
+    anteprimaCarta();
+  }
+  document.addEventListener("input", (e) => {
+    if (!e.target.closest("#cedForm")) return;
+    leggiFormCarta();
+    const bt = document.querySelector(`.ced-pag[data-i="${ui.cartaPag}"] .t`);
+    if (bt) bt.textContent = titoloPagina(cartaBozza.pagine[ui.cartaPag], ui.cartaPag);
+    statoCarta();
+    anteprimaCarta();
+  });
+  document.addEventListener("change", (e) => {
+    if (!e.target.closest("#cedForm")) return;
+    leggiFormCarta();
+    // cambiando lo stile in/da «spazio» la riga si ridisegna (il testo si disattiva)
+    if (e.target.dataset.f === "stile") {
+      const row = e.target.closest(".crow"), k = +row.dataset.k;
+      row.outerHTML = rigaCarta(cartaBozza.pagine[ui.cartaPag].righe[k], k);
+    }
+    // l'elenco delle pagine qui NON si ridisegna: «change» arriva quando si tocca altrove (es. un'altra pagina)
+    // e ridisegnarlo in quel momento farebbe perdere il tocco
+    statoCarta();
+    anteprimaCarta();
+  });
+
+  /* ---------- Scarica: PDF di tutto il menu, immagine di una pagina, QR code ---------- */
+  const blobBase64 = (blob) => new Promise((ok, ko) => {
+    const r = new FileReader();
+    r.onload = () => ok(String(r.result).split(",")[1] || "");
+    r.onerror = () => ko(r.error);
+    r.readAsDataURL(blob);
+  });
+  async function salvaBlob(nome, blob, titolo) {
+    if (APP) {
+      if (!APP.salvaFileBinario) return messaggio("Aggiorna l'app", "Per scaricare questo file serve la versione nuova dell'app: tocca <b>Aggiorna</b> nella pagina iniziale.");
+      const dove = APP.salvaFileBinario(nome, blob.type, await blobBase64(blob));
+      return dove ? messaggio("File salvato", `Il file <b>${esc(nome)}</b> è nella cartella <b>${esc(dove)}</b> del tablet.`)
+                  : messaggio("File non salvato", "Non sono riuscito a salvare il file sul tablet.");
+    }
+    try {
+      const file = new File([blob], nome, { type: blob.type });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: titolo }); return; }
+    } catch (err) { if (err && err.name === "AbortError") return; }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = nome;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  }
+  const oggiFile = () => new Date().toISOString().slice(0, 10);
+  async function scaricaPdfCarta(b) {
+    if (!CARTA) return;
+    const testo = b ? b.textContent : "";
+    if (b) { b.disabled = true; b.textContent = "Preparo il PDF…"; }
+    try { await salvaBlob(`Menu Deja Vu ${oggiFile()}.pdf`, await MenuCarta.pdf(CARTA.pagine), "Menu Déjà Vu"); }
+    catch (err) { messaggio("PDF non creato", esc(err.message || String(err))); }
+    finally { if (b) { b.disabled = false; b.textContent = testo; } }
+  }
+  async function scaricaPaginaCarta(i) {
+    const p = pagineCarta()[i];
+    if (!p) return;
+    const blob = await MenuCarta.blob(await MenuCarta.disegna(p), "image/png");
+    return salvaBlob(`Menu Deja Vu pagina ${i + 1}.png`, blob, "Menu Déjà Vu");
+  }
+  async function scaricaImmagine(src, nome) {
+    try { const r = await fetch(src); if (!r.ok) throw new Error(r.status); return salvaBlob(nome, await r.blob(), "Déjà Vu"); }
+    catch { return messaggio("File non salvato", "Non trovo l'immagine nell'app."); }
+  }
+  function apriQrCarta() {
+    const url = D.menuClienti || "";
+    apriFinestra(`
+      <button class="close" data-action="chiudi-finestra" aria-label="Chiudi">✕</button>
+      <div class="dlg qr-dlg">
+        <h3>QR code del menu</h3>
+        <p>I clienti inquadrano il codice con la fotocamera e vedono il menu <b>sempre aggiornato</b>:
+          l'ultima versione pubblicata con <b>🌐 Pubblica online</b>.</p>
+        <img class="qr-img" src="../shared/img/menu-carta/qr-menu.png" alt="QR code del menu">
+        <p class="qr-url">${esc(url)}</p>
+        <div class="dlg-actions qr-azioni">
+          <button class="btn" data-action="carta-qr-png">⬇ Solo il QR</button>
+          <button class="btn" data-action="carta-qr-cartoncino">⬇ Cartoncino da tavolo</button>
+          <button class="btn primary" data-action="carta-qr-apri">Apri la pagina dei clienti</button>
+        </div>
+      </div>`);
+  }
+
+  /* ---------- Pubblica online (GitHub) ---------- */
+  const CHIAVE_FILE = "github.json", CHIAVE_KEY = "dejavu.staff.github.chiave";
+  function leggiChiave() {
+    try { const c = JSON.parse(APP ? APP.leggiDati(CHIAVE_FILE) : localStorage.getItem(CHIAVE_KEY)); return (c && c.token) || ""; } catch { return ""; }
+  }
+  function scriviChiave(token) {
+    const testo = JSON.stringify(token ? { token, salvata: new Date().toISOString() } : {});
+    if (APP) return APP.scriviDati(CHIAVE_FILE, testo);
+    try { if (token) localStorage.setItem(CHIAVE_KEY, testo); else localStorage.removeItem(CHIAVE_KEY); return true; } catch { return false; }
+  }
+  const GH = D.github || {};
+  const ghApi = (path, opt = {}, token = leggiChiave()) =>
+    fetch(`https://api.github.com/repos/${GH.owner}/${GH.repo}${path ? "/" + path : ""}`, {
+      ...opt,
+      cache: "no-store",
+      headers: { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", Authorization: `Bearer ${token}`, ...(opt.headers || {}) },
+    });
+  function aBase64(testo) {
+    const bytes = new TextEncoder().encode(testo);
+    let bin = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  }
+  const daBase64 = (b) => new TextDecoder().decode(Uint8Array.from(atob(String(b).replace(/\s/g, "")), (c) => c.charCodeAt(0)));
+
+  async function pubblicaCarta(b) {
+    if (cartaModificata()) {
+      try { salvaCarta(clona(cartaBozza)); cartaBozza = clona(CARTA); }
+      catch (err) { return messaggio("Menu non salvato", esc(err.message)); }
+    }
+    if (!leggiChiave()) {
+      const ok = await conferma({ titolo: "Manca la chiave", ok: "Inserisci la chiave",
+        testo: "Per pubblicare il menu online serve la <b>chiave di pubblicazione</b> di GitHub. La inserisce una volta sola il titolare." });
+      if (ok) apriChiaveCarta();
+      return;
+    }
+    const testo = b.textContent;
+    b.disabled = true; b.textContent = "Pubblico…";
+    try {
+      let r;
+      try { r = await ghApi(`contents/${GH.menuCarta}?ref=${GH.branch}`); }
+      catch { throw new Error("Serve la connessione a internet per pubblicare il menu."); }
+      if (r.status === 401 || r.status === 403) throw new Error("La chiave di pubblicazione non è valida o è scaduta: tocca <b>🔑 Chiave di pubblicazione</b>.");
+      if (!r.ok && r.status !== 404) throw new Error(`Non riesco a leggere il menu online (errore ${r.status}).`);
+      const attuale = r.ok ? await r.json() : null;
+      let remoto = null;
+      try { remoto = attuale ? JSON.parse(daBase64(attuale.content)) : null; } catch {}
+      if (remoto && remoto.aggiornato && remoto.aggiornato !== CARTA.base && remoto.aggiornato !== CARTA.aggiornato) {
+        const quando = new Date(remoto.aggiornato).toLocaleString("it-IT", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+        const ok = await conferma({ titolo: "Il menu online è cambiato", ok: "Pubblica il mio", pericolo: true,
+          testo: `Il menu online è stato cambiato da un altro dispositivo il <b>${esc(quando)}</b>.<br>Pubblicando il tuo, quella versione viene sostituita. Per tenerla invece tocca Annulla e poi <b>Prendi la versione online</b>.` });
+        if (!ok) return;
+      }
+      const daPubblicare = clona(CARTA);
+      delete daPubblicare.base;
+      const put = await ghApi(`contents/${GH.menuCarta}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: "Menu cartaceo aggiornato dall'app", content: aBase64(JSON.stringify(daPubblicare, null, 2) + "\n"),
+          branch: GH.branch, ...(attuale ? { sha: attuale.sha } : {}) }),
+      });
+      if (put.status === 409 || put.status === 422) throw new Error("Il menu online è stato cambiato nello stesso momento da un altro dispositivo: riprova.");
+      if (put.status === 401 || put.status === 403 || put.status === 404) throw new Error("La chiave non ha il permesso di modificare il menu: tocca <b>🔑 Chiave di pubblicazione</b>.");
+      if (!put.ok) throw new Error(`Pubblicazione non riuscita (errore ${put.status}).`);
+      const nuova = clona(CARTA);
+      nuova.base = nuova.aggiornato;
+      salvaCarta(nuova, false);
+      cartaBozza = clona(CARTA);
+      statoCarta();
+      messaggio("Menu pubblicato ✓", "Tra circa un minuto i clienti vedono il menu nuovo inquadrando il QR code.");
+    } catch (err) {
+      messaggio("Menu non pubblicato", err.message || String(err));
+    } finally {
+      b.disabled = false; b.textContent = testo;
+    }
+  }
+
+  async function apriChiaveCarta() {
+    const v = await chiedi({ titolo: "Password del titolare", ok: "Continua",
+      campi: [{ name: "p", label: "Password (la stessa della Cronologia)", type: "password" }],
+      valida: (x) => (x.p ? "" : "Scrivi la password.") });
+    if (!v) return;
+    if (!(await passwordGiusta(v.p))) return messaggio("Password sbagliata", "La chiave di pubblicazione la può cambiare solo il titolare.");
+    const t = leggiChiave();
+    apriFinestra(`
+      <button class="close" data-action="chiudi-finestra" aria-label="Chiudi">✕</button>
+      <form class="dlg editor" id="keyForm" autocomplete="off">
+        <h3>Chiave di pubblicazione</h3>
+        <p>Serve a <b>🌐 Pubblica online</b> per mettere il menu nuovo sulla pagina dei clienti (QR code).
+          Resta salvata solo su questo tablet.</p>
+        <p>Stato: ${t ? `<b class="stato-ok">chiave inserita ✓</b>` : "<b>nessuna chiave</b>"}</p>
+        <label>Chiave GitHub (inizia con github_pat_)<input name="token" type="password" placeholder="${t ? "•••••• (lascia vuoto per non cambiarla)" : "github_pat_…"}" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+        <p class="hint">Come crearla: su github.com, account <b>${esc(GH.owner)}</b> → Settings → Developer settings →
+          Personal access tokens → Fine-grained tokens → Generate new token. Repository: solo <b>${esc(GH.repo)}</b>.
+          Permessi: <b>Contents → Read and write</b>. Le istruzioni passo passo sono nel README.</p>
+        <div class="err" id="keyErr"></div>
+        <div class="dlg-actions">
+          ${t ? `<button type="button" class="btn danger" data-action="carta-chiave-togli">Rimuovi chiave</button><span class="spacer"></span>` : ""}
+          <button type="button" class="btn" data-action="chiudi-finestra">Annulla</button>
+          <button type="submit" class="btn primary">Verifica e salva</button>
+        </div>
+      </form>`);
+    finestraBloccata = true;
+    $("#keyForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nuovo = e.target.elements.token.value.trim();
+      if (!nuovo) return chiudiFinestra(null);
+      const btn = e.target.querySelector("[type=submit]");
+      btn.disabled = true; btn.textContent = "Verifico…";
+      let ok = false, msg = "";
+      try {
+        const r = await ghApi("", {}, nuovo);
+        const repo = r.ok ? await r.json() : null;
+        ok = !!(repo && repo.permissions && repo.permissions.push);
+        if (r.status === 401) msg = "Chiave non valida o scaduta.";
+        else if (!r.ok) msg = `La chiave non può leggere il repository ${GH.repo} (errore ${r.status}).`;
+        else if (!ok) msg = "La chiave può leggere ma non modificare: serve il permesso Contents → Read and write.";
+      } catch { msg = "Serve la connessione a internet per verificare la chiave."; }
+      if (!ok) { btn.disabled = false; btn.textContent = "Verifica e salva"; $("#keyErr").textContent = msg; return; }
+      if (!scriviChiave(nuovo)) { btn.disabled = false; btn.textContent = "Verifica e salva"; $("#keyErr").textContent = "Non sono riuscito a salvare la chiave sul tablet."; return; }
+      chiudiFinestra(null);
+      toast("Chiave salvata: ora puoi pubblicare il menu");
+    });
+  }
+
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-action^='carta-']");
+    if (!b) return;
+    const sposta = (lista, i, d) => { const j = i + d; if (j < 0 || j >= lista.length) return false; [lista[i], lista[j]] = [lista[j], lista[i]]; return true; };
+    const pag = () => cartaBozza && cartaBozza.pagine[ui.cartaPag];
+    switch (b.dataset.action) {
+      case "carta-pdf": return scaricaPdfCarta(b);
+      case "carta-png": return scaricaPaginaCarta(+b.dataset.i);
+      case "carta-qr": return apriQrCarta();
+      case "carta-qr-png": return scaricaImmagine("../shared/img/menu-carta/qr-menu.png", "QR menu Deja Vu.png");
+      case "carta-qr-cartoncino": return scaricaImmagine("../shared/img/menu-carta/qr-cartoncino.png", "Cartoncino QR menu Deja Vu.png");
+      case "carta-qr-apri": return APP ? APP.apriLink(D.menuClienti) : window.open(D.menuClienti, "_blank", "noopener");
+      case "carta-chiave": return apriChiaveCarta();
+      case "carta-chiave-togli": {
+        if (!b.classList.contains("fill")) { b.classList.add("fill"); b.textContent = "Tocca ancora per rimuovere"; return; }
+        scriviChiave("");
+        chiudiFinestra(null);
+        return toast("Chiave rimossa da questo tablet");
+      }
+    }
+    if (route().view !== "carta-modifica" || !cartaBozza) return;
+    leggiFormCarta();
+    switch (b.dataset.action) {
+      case "carta-pag": ui.cartaPag = +b.dataset.i; return cartaCambiata(true);
+      case "carta-pag-nuova":
+        cartaBozza.pagine.splice(ui.cartaPag + 1, 0, { titolo: "Nuova pagina", righe: [{ stile: "grande", testo: "Nome **10 €**" }, { stile: "normale", testo: "descrizione" }] });
+        ui.cartaPag++;
+        cartaCambiata(true);
+        return $("#cedForm [name=titolo]").select();
+      case "carta-pag-fissa":
+        cartaBozza.pagine.splice(ui.cartaPag + 1, 0, { immagine: "chiusura" });
+        ui.cartaPag++;
+        return cartaCambiata(true);
+      case "carta-pag-su": if (sposta(cartaBozza.pagine, ui.cartaPag, -1)) ui.cartaPag--; return cartaCambiata(true);
+      case "carta-pag-giu": if (sposta(cartaBozza.pagine, ui.cartaPag, 1)) ui.cartaPag++; return cartaCambiata(true);
+      case "carta-pag-duplica":
+        cartaBozza.pagine.splice(ui.cartaPag + 1, 0, clona(pag()));
+        ui.cartaPag++;
+        return cartaCambiata(true);
+      case "carta-pag-elimina": {
+        if (cartaBozza.pagine.length < 2) return;
+        if (!b.classList.contains("fill")) { b.classList.add("fill"); b.textContent = "Tocca ancora per eliminare"; return; }
+        cartaBozza.pagine.splice(ui.cartaPag, 1);
+        ui.cartaPag = Math.max(0, Math.min(ui.cartaPag, cartaBozza.pagine.length - 1));
+        return cartaCambiata(true);
+      }
+      case "carta-riga-nuova":
+        (pag().righe = pag().righe || []).push({ stile: "normale", testo: "" });
+        cartaCambiata(true);
+        return [...document.querySelectorAll("#cedRighe [data-f=testo]")].pop().focus();
+      case "carta-riga-dopo": {
+        const k = +b.closest(".crow").dataset.k;
+        pag().righe.splice(k + 1, 0, { stile: pag().righe[k].stile === "spazio" ? "normale" : pag().righe[k].stile, testo: "" });
+        cartaCambiata(true);
+        return document.querySelector(`#cedRighe .crow[data-k="${k + 1}"] [data-f=testo]`).focus();
+      }
+      case "carta-riga-del": pag().righe.splice(+b.closest(".crow").dataset.k, 1); return cartaCambiata(true);
+      case "carta-riga-su": sposta(pag().righe, +b.closest(".crow").dataset.k, -1); return cartaCambiata(true);
+      case "carta-riga-giu": sposta(pag().righe, +b.closest(".crow").dataset.k, 1); return cartaCambiata(true);
+      case "carta-salva": {
+        try { salvaCarta(clona(cartaBozza)); cartaBozza = clona(CARTA); }
+        catch (err) { return messaggio("Menu non salvato", esc(err.message)); }
+        statoCarta();
+        return toast("Menu cartaceo salvato sul tablet");
+      }
+      case "carta-pubblica": return pubblicaCarta(b);
+      case "carta-annulla": {
+        if (!cartaModificata()) return toast("Nessuna modifica da annullare");
+        const ok = await conferma({ titolo: "Annullare le modifiche?", testo: "Torni all'ultima versione salvata del menu cartaceo.", ok: "Annulla modifiche", pericolo: true });
+        if (!ok) return;
+        cartaBozza = clona(CARTA);
+        return viewCartaModifica();
+      }
+      case "carta-online": {
+        const ok = await conferma({ titolo: "Prendere la versione online?", ok: "Prendi",
+          testo: "Il menu cartaceo di questo tablet viene sostituito con quello pubblicato online (quello che vedono i clienti). Le modifiche non pubblicate si perdono." });
+        if (!ok) return;
+        try { salvaCarta(await cartaDa(`${D.online}shared/menu-carta.json`), false); }
+        catch (err) { return messaggio("Versione online non presa", `Serve la connessione a internet (${esc(err.message)}).`); }
+        cartaBozza = clona(CARTA);
+        toast("Preso il menu online");
+        return viewCartaModifica();
+      }
+      case "carta-originale": {
+        const ok = await conferma({ titolo: "Tornare al menu originale?", ok: "Torna all'originale", pericolo: true,
+          testo: "Il menu cartaceo torna com'era nella versione dell'app: tutte le modifiche fatte su questo tablet si perdono (quello online non cambia finché non pubblichi)." });
+        if (!ok) return;
+        try { salvaCarta(await cartaDa(CARTA_ORIGINALE), false); }
+        catch (err) { return messaggio("Menu non ripristinato", esc(err.message)); }
+        cartaBozza = clona(CARTA);
+        toast("Menu cartaceo originale ripristinato");
+        return viewCartaModifica();
+      }
+    }
+  });
 
   /* ---------- Ricette ---------- */
   function viewRicette() {

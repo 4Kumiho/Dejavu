@@ -1,14 +1,16 @@
 // Rende l'app utilizzabile offline.
-// - menu.json: prima dalla rete (per avere sempre il menu più recente), se offline dalla copia salvata
+// - menu.json e menu-carta.json: prima dalla rete (per avere sempre il menu più recente), se offline dalla copia salvata
 // - tutto il resto: subito dalla copia salvata, e in background scarica l'eventuale versione aggiornata
 // Cambiando CACHE, gli iPad scaricano la nuova versione dell'app e mostrano "Aggiorna".
-const CACHE = "dejavu-staff-v21";
+const CACHE = "dejavu-staff-v22";
 const FILES = [
   "./", "./index.html", "./manifest.json", "./icon-180.png", "./icon-192.png",
   "../shared/config.js", "../shared/menu.json", "../shared/brand.css", "../shared/logo-white.png",
   "../shared/img/bar.jpg", "../shared/img/locale-1.jpg", "../shared/img/locale-2.jpg", "../shared/img/locale-3.jpg",
   "../shared/fonts/montserrat.woff2", "../shared/fonts/cormorant-500.woff2", "../shared/fonts/cormorant-600.woff2",
-  ...Array.from({ length: 12 }, (_, i) => `../shared/img/menu-cartaceo/pagina-${String(i + 1).padStart(2, "0")}.jpg`),
+  "../shared/menu-carta.json", "../shared/menu-carta.js", "../shared/fonts/gaegu-700.woff2",
+  "../shared/img/menu-carta/sfondo.jpg", "../shared/img/menu-carta/apertura.jpg", "../shared/img/menu-carta/chiusura.jpg",
+  "../shared/img/menu-carta/qr-menu.png", "../shared/img/menu-carta/qr-cartoncino.png",
 ];
 
 self.addEventListener("install", (e) => {
@@ -31,7 +33,7 @@ self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== location.origin) return;
 
-  if (url.pathname.endsWith("/menu.json")) {
+  if (url.pathname.endsWith("/menu.json") || url.pathname.endsWith("/menu-carta.json")) {
     const chiave = url.origin + url.pathname;
     e.respondWith(
       caches.open(CACHE).then((cache) =>

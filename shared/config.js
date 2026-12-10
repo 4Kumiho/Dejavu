@@ -2,6 +2,7 @@
  * Impostazioni dell'app Staff.
  * Il MENU originale (voci, prezzi, varianti, ricette) è in shared/menu.json: si modifica dall'app (sezione Menu)
  * e le modifiche restano salvate sul dispositivo.
+ * Il MENU CARTACEO (le pagine da stampare e la pagina dei clienti) è in shared/menu-carta.json.
  */
 window.DEJAVU = {
   bar: {
@@ -18,21 +19,10 @@ window.DEJAVU = {
     ],
   },
 
-  // «Visualizza menu»: le pagine del menu cartaceo, in ordine (originali in Foto/Menu/)
-  menuCartaceo: [
-    "../shared/img/menu-cartaceo/pagina-01.jpg",
-    "../shared/img/menu-cartaceo/pagina-02.jpg",
-    "../shared/img/menu-cartaceo/pagina-03.jpg",
-    "../shared/img/menu-cartaceo/pagina-04.jpg",
-    "../shared/img/menu-cartaceo/pagina-05.jpg",
-    "../shared/img/menu-cartaceo/pagina-06.jpg",
-    "../shared/img/menu-cartaceo/pagina-07.jpg",
-    "../shared/img/menu-cartaceo/pagina-08.jpg",
-    "../shared/img/menu-cartaceo/pagina-09.jpg",
-    "../shared/img/menu-cartaceo/pagina-10.jpg",
-    "../shared/img/menu-cartaceo/pagina-11.jpg",
-    "../shared/img/menu-cartaceo/pagina-12.jpg",
-  ],
+  // «Visualizza menu»: il menu cartaceo si disegna da shared/menu-carta.json (si modifica dall'app).
+  // «Pubblica online» lo salva su GitHub con la chiave inserita sul tablet; i clienti lo vedono con il QR code.
+  github: { owner: "4Kumiho", repo: "Dejavu", branch: "main", menuCarta: "shared/menu-carta.json" },
+  menuClienti: "https://4kumiho.github.io/Dejavu/menu/",
 
   // Indirizzo pubblico (GitHub Pages): l'app Android ci controlla se c'è un APK nuovo da scaricare
   online: "https://4kumiho.github.io/Dejavu/",

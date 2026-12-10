@@ -155,7 +155,44 @@ Serve soprattutto per i prodotti senza foto (vini, sciroppi…) o per mettere la
 ### 9. Mostrare il menu del locale → **Visualizza menu**
 Le pagine del menu cartaceo del Déjà Vu, una sotto l'altra: si scorrono col dito, per farle vedere ai clienti.
 Con **−** e **+** in alto a destra cambi la grandezza delle pagine; toccando la percentuale torni al 100%.
-Le immagini sono in `shared/img/menu-cartaceo/` (gli originali in `Foto/Menu/`).
+
+In alto ci sono anche:
+- **✏️ Modifica menu cartaceo**: cambi prezzi, drink e testi (vedi sotto).
+- **⬇ Scarica PDF**: tutto il menu in un PDF, pronto da stampare o mandare (finisce in *Download/Deja Vu* sul tablet).
+  Sotto ogni pagina, **⬇ Immagine** scarica solo quella pagina (PNG).
+- **📱 QR code per i clienti**: il QR da mettere sui tavoli. Si scarica da solo o già pronto sul **cartoncino da tavolo** (A6, da stampare).
+
+#### ✏️ Modifica menu cartaceo
+A sinistra l'elenco delle pagine, al centro il contenuto della pagina scelta, a destra l'**anteprima** che si aggiorna mentre scrivi.
+- **Titolo** (scritto a mano, come sul menu) e **sottotitolo** facoltativo (es. *Cocktail Premium **10 €***).
+- **Righe**: ogni riga è centrata nella pagina. Per ognuna scegli lo **stile** (Titolo a mano, Nome in evidenza, Grande, Normale, Piccolo,
+  Nota, Spazio vuoto), il **colore** e **G** per metterla tutta in grassetto.
+  Per mettere in grassetto solo una parte (di solito il prezzo) scrivila tra due asterischi: `NEGRONI **10 €**`.
+- **↑ ↓** spostano una riga, **＋** aggiunge una riga sotto, **✕** la toglie.
+- Le pagine si aggiungono (**+ Nuova pagina**), si duplicano, si spostano e si eliminano. Copertina e chiusura sono immagini fisse.
+- La grandezza del testo si adatta da sola per far stare tutto. Se la pagina è troppo piena compare un avviso ⚠️: conviene dividerla in due.
+- **Salva** tiene le modifiche sul tablet. **Annulla modifiche** torna all'ultimo salvataggio, **Torna all'originale** al menu com'era nell'app.
+
+#### 🌐 Pubblica online (il menu dei clienti)
+I clienti inquadrano il QR code e vedono il menu su **https://4kumiho.github.io/Dejavu/menu/** (le stesse pagine, sul telefono, con *Scarica il menu (PDF)*).
+Quel menu cambia **solo** quando dall'app tocchi **🌐 Pubblica online**: dopo circa un minuto i clienti vedono la versione nuova.
+- Serve internet e la **chiave di pubblicazione** (vedi sotto), da inserire **una volta sola** con **🔑 Chiave di pubblicazione**.
+  Per inserirla o cambiarla serve la password del titolare (la stessa della Cronologia).
+- Se il menu online è stato cambiato da un altro dispositivo, l'app avvisa prima di sostituirlo.
+  **Prendi la versione online** porta sul tablet il menu pubblicato (utile se lo si modifica da più dispositivi).
+
+**Crea la chiave** (da computer o telefono, con l'account GitHub **4Kumiho**):
+1. Apri questo link: **[👉 Crea la chiave su GitHub](https://github.com/settings/personal-access-tokens/new)** (accedi con l'account 4Kumiho se te lo chiede).
+2. **Token name**: scrivi `Déjà Vu menu cartaceo`.
+3. **Expiration**: scegli la durata più lunga disponibile (quando scade, basta crearne una nuova).
+4. **Repository access**: scegli **Only select repositories** e seleziona **4Kumiho/Dejavu**.
+5. **Permissions** → **Repository permissions** → **Contents**: scegli **Read and write**.
+6. In fondo premi **Generate token** (e conferma).
+7. **Copia** la chiave che compare (inizia con `github_pat_…`). ⚠️ GitHub la mostra una volta sola.
+8. Nell'app: **Visualizza menu → ✏️ Modifica menu cartaceo → 🔑 Chiave di pubblicazione**, password del titolare, incolla la chiave, **Verifica e salva**.
+
+> 🔒 La chiave resta solo nel tablet (file `dati/github.json`): non scriverla in chat, email o messaggi.
+> Se il tablet viene perso: su GitHub vai in **Settings → Developer settings → Personal access tokens → Fine-grained tokens** ed elimina la chiave.
 
 ### 10. Modificare il menu → **Modifica menu** (proprietario / responsabile)
 Da **Modifica menu** puoi cambiare tutto senza toccare il codice:
@@ -296,10 +333,15 @@ Si rimettono con **Carica copia** (menu) se avevi salvato una copia. Per questo 
 | `shared/menu.json` | **Il menu originale**: voci, prezzi, varianti e ricette. Si modifica dall'app (sezione Menu) |
 | `shared/config.js` | Nome del locale, logo, foto della pagina iniziale, indirizzo del sito |
 | `shared/img/` | Foto che scorrono nella pagina iniziale |
-| `shared/img/menu-cartaceo/` | Le pagine del menu cartaceo per **Visualizza menu** (elenco in `shared/config.js`) |
+| `shared/menu-carta.json` | **Il menu cartaceo**: pagine e righe. Si modifica dall'app (Visualizza menu → Modifica menu cartaceo) |
+| `shared/menu-carta.js` | Disegna le pagine del menu cartaceo (app e pagina dei clienti) e crea il PDF |
+| `shared/img/menu-carta/` | Sfondo delle pagine, copertina, chiusura, QR code e cartoncino da tavolo |
+| `menu/` | La pagina del menu per i clienti (quella del QR code) |
+| `strumenti/qr_menu.py` | Ricrea QR code e cartoncino (`pip install segno playwright`) |
 | `shared/img/prodotti/` | Le foto delle bottiglie di **I nostri Prodotti** |
 | `shared/` | Logo, colori, caratteri |
-| `Foto/Menu/`, `Foto/Locale/` | Foto originali del menu e del locale |
+| `Foto/Menu/`, `Foto/Locale/` | Foto originali del menu (le vecchie pagine) e del locale |
+| `Foto/Menu Vuoto/` | Le basi vuote del menu (copertina, pagina, chiusura). Il PDF del logo (144 MB) resta solo sul computer: è troppo grande per GitHub |
 | `docs/screenshots/` | Le immagini di questo README |
 
 ### Come funziona il menu
@@ -309,8 +351,9 @@ Si rimettono con **Carica copia** (menu) se avevi salvato una copia. Per questo 
 - **I nostri Prodotti** (`prodotti` in `shared/menu.json`) non si modificano dall'app: si usano sempre quelli di `shared/menu.json`,
   quindi le bottiglie nuove arrivano sul tablet con un aggiornamento dell'app anche se lì il menu è stato modificato.
 
-Il **sito** (GitHub Pages) serve solo a scaricare l'APK e a far sapere al tablet che c'è una nuova versione
-(`android/versione.json`). Aperto da un browser mostra la pagina «Scarica l'app Android»: l'app vera e propria
+Il **sito** (GitHub Pages) serve a scaricare l'APK, a far sapere al tablet che c'è una nuova versione
+(`android/versione.json`) e a mostrare il menu ai clienti (`menu/`, con `shared/menu-carta.json`).
+⚠️ **Pubblica online** fa un commit su `main` dall'app: prima di lavorare sul computer fai sempre `git pull`. Aperto da un browser mostra la pagina «Scarica l'app Android»: l'app vera e propria
 funziona solo dentro l'APK (e in prova sul computer, vedi sotto).
 
 ### Provarla sul computer senza installarla (solo per chi modifica il codice)
@@ -326,6 +369,8 @@ funziona solo dentro l'APK (e in prova sul computer, vedi sotto).
   magazzino (quantità, scorte minime, ultimi 500 movimenti) in `dati/magazzino.json`.
   Foto personalizzate dei prodotti (JPEG ridotte, lato lungo 900 px) in `dati/foto-prodotti.json`.
   `Condividi` della lista ordine usa `DejavuAndroid.condividiTesto` (menu «Condividi» di Android).
+  Menu cartaceo modificato in `dati/menu-carta.json` (il campo `base` ricorda da quale versione online è partito);
+  chiave di pubblicazione in `dati/github.json`. PDF e PNG si salvano in Download con `DejavuAndroid.salvaFileBinario`.
 - **Ricreare l'APK** (PowerShell, dalla radice della repo): `.\android\build.ps1` → `Dejavu-Staff.apk`.
   La prima volta scarica Java, Android SDK e Gradle in `..\.android-tools` (fuori dalla repo).
 - **Provare l'APK sul computer**, senza tablet: `.\android\prova-emulatore.ps1`. Apre un tablet Android virtuale (emulatore),

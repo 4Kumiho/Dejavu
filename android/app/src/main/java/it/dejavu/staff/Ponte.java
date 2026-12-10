@@ -166,13 +166,29 @@ public class Ponte {
     /** Salva un file nella cartella Download del tablet. Restituisce dove l'ha messo, o "" se non ci riesce. */
     @JavascriptInterface
     public String salvaFile(String nome, String testo) {
-        byte[] dati = testo.getBytes(StandardCharsets.UTF_8);
+        return scriviInDownload(nome, "application/json", testo.getBytes(StandardCharsets.UTF_8));
+    }
+
+    /** Come salvaFile, per file non di testo (il menu in PDF, le pagine in PNG): il contenuto arriva in base64. */
+    @JavascriptInterface
+    public String salvaFileBinario(String nome, String mime, String base64) {
+        if (nome == null || !nome.matches("[A-Za-z0-9 ._-]+\\.(pdf|png|jpg)")) return "";
+        byte[] dati;
+        try {
+            dati = android.util.Base64.decode(base64, android.util.Base64.DEFAULT);
+        } catch (IllegalArgumentException e) {
+            return "";
+        }
+        return scriviInDownload(nome, mime, dati);
+    }
+
+    private String scriviInDownload(String nome, String mime, byte[] dati) {
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 ContentResolver cr = app.getContentResolver();
                 ContentValues v = new ContentValues();
                 v.put(MediaStore.MediaColumns.DISPLAY_NAME, nome);
-                v.put(MediaStore.MediaColumns.MIME_TYPE, "application/json");
+                v.put(MediaStore.MediaColumns.MIME_TYPE, mime);
                 v.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Deja Vu");
                 Uri uri = cr.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
                 if (uri == null) return "";
