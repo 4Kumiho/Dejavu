@@ -21,7 +21,8 @@ window.DEJAVU = {
 
   // «Visualizza menu»: il menu cartaceo si disegna da shared/menu-carta.json (si modifica dall'app).
   // «Pubblica online» lo salva su GitHub con la chiave inserita sul tablet; i clienti lo vedono con il QR code.
-  github: { owner: "4Kumiho", repo: "Dejavu", branch: "main", menuCarta: "shared/menu-carta.json" },
+  // «Sincronizza online» (Modifica menu) salva allo stesso modo voci e ricette in shared/menu.json.
+  github: { owner: "4Kumiho", repo: "Dejavu", branch: "main", menuCarta: "shared/menu-carta.json", menu: "shared/menu.json" },
   menuClienti: "https://4kumiho.github.io/Dejavu/menu/",
 
   // Indirizzo pubblico (GitHub Pages): l'app Android ci controlla se c'è un APK nuovo da scaricare

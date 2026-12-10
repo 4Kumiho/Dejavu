@@ -203,6 +203,21 @@ Da **Modifica menu** puoi cambiare tutto senza toccare il codice:
 - **Aggiungere** una voce: **+ Nuova voce**. **Togliere** una voce: aprila → **Elimina voce** (va toccato due volte, per sicurezza).
 - **Categorie**: rinominarle, riordinarle, aggiungerne di nuove.
 
+#### 🔒 Chi può fare cosa
+- **Senza password** il personale può solo **aggiungere voci nuove** (+ Nuova voce). Restano segnate **🕒 da verificare**
+  (nell'elenco e in alto c'è il conteggio) e si possono già usare ai tavoli.
+- Tutto il resto chiede la **password del titolare** (la stessa della Cronologia): modificare o eliminare una voce,
+  le categorie, *Carica copia*, *Ripristina originale*, *Prendi la versione online* e *Sincronizza online*.
+- **Approvare una voce**: aprila, controllala, scrivi la password e tocca **✓ Approva**.
+
+#### 🌐 Sincronizza online (copia di sicurezza)
+**🌐 Sincronizza online** mette su internet le voci e le ricette del tablet (file `shared/menu.json` del sito):
+è la versione "congelata" del menu, che resta anche se il tablet si rompe o si perde.
+- Chiede la password del titolare e serve la **chiave di pubblicazione** (la stessa del menu cartaceo, vedi sopra).
+- Le voci **da verificare non vanno online** finché non vengono approvate.
+- **Su un tablet nuovo**: installa l'app → **Modifica menu → ⬇ Prendi la versione online** → password. Torna il menu dell'ultima sincronizzazione.
+- Conviene sincronizzare ogni volta che si cambiano prezzi o ricette.
+
 <p align="center">
   <img src="docs/screenshots/ipad-menu.jpg" width="420" alt="Sezione Menu">
   &nbsp;
@@ -304,7 +319,7 @@ No: ogni dispositivo ha i suoi tavoli. Usate un solo tablet per segnare i tavoli
 Compare solo la pagina per **scaricare l'app Android**: l'app si usa esclusivamente dall'APK.
 
 **Ho cambiato il menu su un dispositivo ma un altro non lo vede.**
-È normale: il menu modificato resta sul dispositivo dove l'hai cambiato. Per copiarlo su un altro: **Scarica copia** sul primo, **Carica copia** sull'altro (in **Modifica menu**).
+È normale: il menu modificato resta sul dispositivo dove l'hai cambiato. Per copiarlo su un altro: **🌐 Sincronizza online** sul primo, **⬇ Prendi la versione online** sull'altro (in **Modifica menu**); oppure **Scarica copia** / **Carica copia**.
 
 **Esce «È disponibile una nuova versione dell'app».**
 È un aggiornamento dell'app: tocca **Scarica** e installa il file (vedi [Aggiornare l'app](#-aggiornare-lapp)).
@@ -319,7 +334,7 @@ altrimenti compare *«App già aggiornata»*.
 
 **Ho disinstallato l'app.**
 I tavoli aperti, il menu modificato e la cronologia del tablet vengono cancellati.
-Si rimettono con **Carica copia** (menu) se avevi salvato una copia. Per questo conviene fare ogni tanto **Scarica copia** di menu e cronologia.
+Il menu si rimette con **⬇ Prendi la versione online** (se era stato sincronizzato) o con **Carica copia**. Per questo conviene fare ogni tanto **Scarica copia** di menu e cronologia.
 
 ---
 
@@ -348,12 +363,14 @@ Si rimettono con **Carica copia** (menu) se avevi salvato una copia. Per questo 
 - `shared/menu.json` è il **menu originale**: è quello che si usa al primo avvio e con *Ripristina originale*.
 - Le modifiche fatte dall'app restano sul tablet (file `dati/menu.json` con la copia `.bak`).
   Cambiare `shared/menu.json` non tocca il menu già modificato su un dispositivo.
+- **Sincronizza online** scrive `shared/menu.json` su `main` con l'API di GitHub (voci approvate, `prodotti` lasciati come sono online);
+  le voci aggiunte senza password hanno `"daVerificare": true` e non vengono pubblicate. L'ultima sincronizzazione del tablet è in `dati/menu-sincronizzato.json`.
 - **I nostri Prodotti** (`prodotti` in `shared/menu.json`) non si modificano dall'app: si usano sempre quelli di `shared/menu.json`,
   quindi le bottiglie nuove arrivano sul tablet con un aggiornamento dell'app anche se lì il menu è stato modificato.
 
 Il **sito** (GitHub Pages) serve a scaricare l'APK, a far sapere al tablet che c'è una nuova versione
 (`android/versione.json`) e a mostrare il menu ai clienti (`menu/`, con `shared/menu-carta.json`).
-⚠️ **Pubblica online** fa un commit su `main` dall'app: prima di lavorare sul computer fai sempre `git pull`. Aperto da un browser mostra la pagina «Scarica l'app Android»: l'app vera e propria
+⚠️ **Pubblica online** e **Sincronizza online** fanno un commit su `main` dall'app: prima di lavorare sul computer fai sempre `git pull`. Aperto da un browser mostra la pagina «Scarica l'app Android»: l'app vera e propria
 funziona solo dentro l'APK (e in prova sul computer, vedi sotto).
 
 ### Provarla sul computer senza installarla (solo per chi modifica il codice)

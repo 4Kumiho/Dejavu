@@ -513,6 +513,9 @@
 
   /* ---------- Gestione menu ---------- */
   .me-tools { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .me-lucchetto { margin-top: 18px; padding: 12px 14px; border: 1px solid var(--line, rgba(255,255,255,.2)); border-radius: 12px; }
+  .me-lucchetto p { margin: 0 0 8px; }
+  .me-nota { margin-top: 18px; }
   .me-tools .btn { min-height: 42px; padding: 8px 14px; font-size: 11px; }
   .banner {
     border: 1px solid var(--dv-tq-line); background: var(--dv-tq-soft); border-radius: 12px;
@@ -1464,7 +1467,7 @@
       <button class="close" data-action="chiudi-finestra" aria-label="Chiudi">✕</button>
       <form class="dlg editor" id="keyForm" autocomplete="off">
         <h3>Chiave di pubblicazione</h3>
-        <p>Serve a <b>🌐 Pubblica online</b> per mettere il menu nuovo sulla pagina dei clienti (QR code).
+        <p>Serve a <b>🌐 Pubblica online</b> (menu cartaceo per i clienti del QR code) e a <b>🌐 Sincronizza online</b> (voci e ricette).
           Resta salvata solo su questo tablet.</p>
         <p>Stato: ${t ? `<b class="stato-ok">chiave inserita ✓</b>` : "<b>nessuna chiave</b>"}</p>
         <label>Chiave GitHub (inizia con github_pat_)<input name="token" type="password" placeholder="${t ? "•••••• (lascia vuoto per non cambiarla)" : "github_pat_…"}" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
@@ -2261,10 +2264,11 @@
       </div>`, true);
     return new Promise((res) => (risolvi = res));
   }
-  function chiedi({ titolo, campi, ok = "OK", valida }) {
+  function chiedi({ titolo, testo = "", campi, ok = "OK", valida }) {
     apriFinestra(`
       <form class="dlg" id="dlgForm" autocomplete="off">
         <h3>${esc(titolo)}</h3>
+        ${testo ? `<p>${testo}</p>` : ""}
         ${campi.map((c) => `<label>${esc(c.label)}<input name="${c.name}" type="${c.type || "text"}" value="${esc(c.value || "")}" placeholder="${esc(c.placeholder || "")}" ${c.inputmode ? `inputmode="${c.inputmode}"` : ""}></label>`).join("")}
         <div class="err" id="dlgErr"></div>
         <div class="dlg-actions">
@@ -2307,10 +2311,12 @@
     $("#app").innerHTML = `
       <div class="page-title">
         <h2>Modifica menu</h2>
-        <span class="sub">${MENU.drinks.length} voci${agg ? ` · modificato il ${esc(agg)}` : ""}</span>
+        <span class="sub">${MENU.drinks.length} voci${agg ? ` · modificato il ${esc(agg)}` : ""}${quanteDaVerificare() ? ` · <b>🕒 ${quanteDaVerificare()} da verificare</b>` : ""}</span>
         <button class="btn primary" data-action="me-nuova">+ Nuova voce</button>
       </div>
       <div class="me-tools">
+        <button class="btn accent" data-action="me-sincronizza">🌐 Sincronizza online</button>
+        <button class="btn" data-action="me-online">⬇ Prendi la versione online</button>
         <button class="btn" data-action="me-categorie">Categorie</button>
         <button class="btn" data-action="me-esporta">Scarica copia</button>
         <button class="btn" data-action="me-carica">Carica copia</button>
@@ -2331,6 +2337,7 @@
           const info = [catNome(d.categoria)];
           if (d.varianti && d.varianti.length) info.push(`${d.varianti.length} varianti`);
           if (haRicetta(d)) info.push("ricetta");
+          if (daVerificare(d)) info.unshift("🕒 da verificare");
           return `<button class="mrow" data-action="me-modifica" data-id="${esc(d.id)}">
             ${tileHtml(d)}
             <div><div class="n">${esc(d.nome)}</div><div class="s">${esc(info.join(" · "))}</div></div>
@@ -2402,20 +2409,28 @@
         <button type="button" class="btn small add" data-action="me-add-row" data-tipo="pass" data-into="ePass">+ Aggiungi passaggio</button>
         <label>Note per lo staff<textarea name="note" rows="2" placeholder="Facoltative">${esc(v.note || "")}</textarea></label>
 
+        ${!d ? `<p class="hint me-nota">🕒 La voce nuova resta <b>da verificare</b> finché il titolare non la approva.</p>`
+          : `<div class="me-lucchetto">
+          <p>${daVerificare(d)
+            ? "🕒 Voce aggiunta dal personale, <b>da verificare</b>. Il titolare la approva con la password."
+            : "🔒 Per salvare le modifiche o eliminare la voce serve la password del titolare."}</p>
+          <label>Password del titolare (la stessa della Cronologia)<input name="pw" type="password" autocomplete="off"></label>
+        </div>`}
         <div class="err" id="meErr"></div>
         <div class="dlg-actions">
           ${d ? `<button type="button" class="btn danger" data-action="me-elimina">Elimina voce</button><span class="spacer"></span>` : ""}
           <button type="button" class="btn" data-action="chiudi-finestra">Annulla</button>
-          <button type="submit" class="btn primary">Salva</button>
+          ${d && daVerificare(d) ? `<button type="submit" class="btn accent" data-approva="1">✓ Approva</button>` : ""}
+          <button type="submit" class="btn primary">${!d ? "Aggiungi" : "Salva"}</button>
         </div>
       </form>`);
     $("#box").classList.add("wide");
     finestraBloccata = true;
-    $("#meForm").addEventListener("submit", (e) => { e.preventDefault(); salvaVoce(); });
+    $("#meForm").addEventListener("submit", (e) => { e.preventDefault(); salvaVoce(!!(e.submitter && e.submitter.dataset.approva)); });
     if (!d) $("#meForm [name=nome]").focus();
   }
 
-  async function salvaVoce() {
+  async function salvaVoce(approva = false) {
     const f = $("#meForm");
     const val = (n) => f.elements[n].value.trim();
     const errore = (m) => { $("#meErr").textContent = m; $("#meErr").scrollIntoView({ block: "nearest" }); };
@@ -2443,7 +2458,7 @@
 
     const id = f.dataset.id;
     const vecchia = id ? MENU.drinks.find((x) => x.id === id) : null;
-    const voce = vecchia ? { ...vecchia } : { id: slug(nome) };
+    const voce = vecchia ? { ...vecchia } : { id: slug(nome), daVerificare: true };
     Object.assign(voce, { nome, categoria: val("categoria"), prezzo, emoji: val("emoji") || "🍸" });
     const opzionali = { etichetta: val("etichetta"), descrizione: val("descrizione"), bicchiere: val("bicchiere"), ghiaccio: val("ghiaccio"),
       metodo: val("metodo"), guarnizione: val("guarnizione"), note: val("note") };
@@ -2457,17 +2472,110 @@
       pos = ultimo >= 0 ? ultimo + 1 : lista.length;
     }
     lista.splice(pos, 0, voce);
+    if (approva) delete voce.daVerificare;
+    if (vecchia && JSON.stringify(vecchia) === JSON.stringify(voce) && MENU.drinks.indexOf(vecchia) === pos) {
+      chiudiFinestra(null);
+      return toast("Nessuna modifica");
+    }
+    // senza password si possono solo aggiungere voci nuove
+    if (vecchia && !(await passwordEditor(f))) return;
     const nuovo = clona(MENU);
     nuovo.drinks = lista;
-    const btn = f.querySelector("[type=submit]");
     try {
       salvaMenu(nuovo);
     } catch (err) {
       return errore(err.message);
     }
     chiudiFinestra(null);
-    toast(vecchia ? `Salvato «${nome}»` : `Aggiunto «${nome}»`);
+    toast(approva ? `Approvato «${nome}»` : vecchia ? `Salvato «${nome}»` : `Aggiunto «${nome}»: da verificare`);
     if (route().view === "menu") viewMenu();
+  }
+
+  /* ---------- Password del titolare nel menu ----------
+     Senza password il personale può solo AGGIUNGERE voci: restano «da verificare» (daVerificare: true)
+     finché il titolare non le approva. Modificare o togliere le altre voci, le categorie, caricare una copia,
+     ripristinare l'originale e sincronizzare online chiedono la password. */
+  const daVerificare = (d) => !!(d && d.daVerificare);
+  const quanteDaVerificare = () => MENU.drinks.filter(daVerificare).length;
+  // ultima «Sincronizza online» fatta da questo tablet (per accorgersi se un altro dispositivo ha cambiato il menu online)
+  const SINC_FILE = "menu-sincronizzato.json", SINC_KEY = "dejavu.staff.menu.sincronizzato";
+  function leggiSinc() {
+    try { const o = JSON.parse(APP ? APP.leggiDati(SINC_FILE) : localStorage.getItem(SINC_KEY)); return (o && o.versione) || ""; } catch { return ""; }
+  }
+  function scriviSinc(versione) {
+    const testo = JSON.stringify({ versione });
+    if (APP) return APP.scriviDati(SINC_FILE, testo);
+    try { localStorage.setItem(SINC_KEY, testo); return true; } catch { return false; }
+  }
+  // nell'editor della voce: controlla la password scritta nel campo «pw»
+  async function passwordEditor(f) {
+    const campo = f.elements.pw;
+    const err = (m) => { $("#meErr").textContent = m; campo.focus(); campo.scrollIntoView({ block: "center" }); };
+    if (!campo.value) { err("Serve la password del titolare."); return false; }
+    if (!(await passwordGiusta(campo.value))) { campo.value = ""; err("Password sbagliata."); return false; }
+    return true;
+  }
+  const CAMPO_PW = { name: "p", label: "Password del titolare (la stessa della Cronologia)", type: "password" };
+  // finestra con password: true solo se è giusta
+  async function chiediPassword({ titolo, testo, ok }) {
+    const v = await chiedi({ titolo, testo, ok, campi: [CAMPO_PW], valida: (x) => (x.p ? "" : "Scrivi la password.") });
+    if (!v) return false;
+    if (!(await passwordGiusta(v.p))) { messaggio("Password sbagliata", "Non è stato cambiato niente."); return false; }
+    return true;
+  }
+
+  /* ---------- Sincronizza online: voci e ricette di questo tablet su GitHub (shared/menu.json) ---------- */
+  async function sincronizzaMenu(b) {
+    if (!leggiChiave()) {
+      const ok = await conferma({ titolo: "Manca la chiave", ok: "Inserisci la chiave",
+        testo: "Per mettere online il menu serve la <b>chiave di pubblicazione</b> di GitHub. La inserisce una volta sola il titolare." });
+      if (ok) apriChiaveCarta();
+      return;
+    }
+    const verificate = MENU.drinks.filter((d) => !daVerificare(d));
+    const nv = MENU.drinks.length - verificate.length;
+    const ok = await chiediPassword({ titolo: "Sincronizza online", ok: "Sincronizza",
+      testo: `Le <b>${verificate.length} voci</b> e le ricette di questo tablet vanno online e diventano la versione ufficiale del menu.` +
+        (nv ? `<br>🕒 <b>${nv} ${nv === 1 ? "voce aggiunta" : "voci aggiunte"} dal personale da verificare</b> non ${nv === 1 ? "va" : "vanno"} online: prima ${nv === 1 ? "approvala" : "approvale"}.` : "") });
+    if (!ok) return;
+    const testo = b.textContent;
+    b.disabled = true; b.textContent = "Sincronizzo…";
+    try {
+      let r;
+      try { r = await ghApi(`contents/${GH.menu}?ref=${GH.branch}`); }
+      catch { throw new Error("Serve la connessione a internet per sincronizzare il menu."); }
+      if (r.status === 401 || r.status === 403) throw new Error("La chiave di pubblicazione non è valida o è scaduta: va inserita di nuovo da <b>Visualizza menu → ✏️ Modifica menu cartaceo → 🔑 Chiave di pubblicazione</b>.");
+      if (!r.ok && r.status !== 404) throw new Error(`Non riesco a leggere il menu online (errore ${r.status}).`);
+      const attuale = r.ok ? await r.json() : null;
+      let remoto = null;
+      try { remoto = attuale ? JSON.parse(daBase64(attuale.content)) : null; } catch {}
+      const ultima = leggiSinc();
+      if (remoto && remoto.versione && ultima && remoto.versione > ultima) {
+        const quando = new Date(remoto.versione).toLocaleString("it-IT", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+        const ok = await conferma({ titolo: "Il menu online è cambiato", ok: "Metti online il mio", pericolo: true,
+          testo: `Il menu online è stato cambiato da un altro dispositivo il <b>${esc(quando)}</b>.<br>Sincronizzando, quella versione viene sostituita da quella di questo tablet.` });
+        if (!ok) return;
+      }
+      const daPubblicare = { versione: new Date().toISOString(), gruppi: MENU.gruppi || [], categorie: MENU.categorie, drinks: verificate,
+        // «I nostri Prodotti» non si modificano dall'app: restano quelli già online
+        prodotti: (remoto && Array.isArray(remoto.prodotti) ? remoto.prodotti : MENU.prodotti) || [] };
+      const put = await ghApi(`contents/${GH.menu}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: "Menu (voci e ricette) sincronizzato dall'app", content: aBase64(JSON.stringify(daPubblicare, null, 2) + "\n"),
+          branch: GH.branch, ...(attuale ? { sha: attuale.sha } : {}) }),
+      });
+      if (put.status === 409 || put.status === 422) throw new Error("Il menu online è stato cambiato nello stesso momento da un altro dispositivo: riprova.");
+      if (put.status === 401 || put.status === 403 || put.status === 404) throw new Error("La chiave non ha il permesso di modificare il menu: va inserita di nuovo da <b>🔑 Chiave di pubblicazione</b>.");
+      if (!put.ok) throw new Error(`Sincronizzazione non riuscita (errore ${put.status}).`);
+      scriviSinc(daPubblicare.versione);
+      messaggio("Menu sincronizzato ✓", `Le ${daPubblicare.drinks.length} voci e le ricette di questo tablet sono online.` +
+        (nv ? `<br>🕒 ${nv} da verificare ${nv === 1 ? "è rimasta" : "sono rimaste"} solo su questo tablet.` : ""));
+    } catch (err) {
+      messaggio("Menu non sincronizzato", err.message || String(err));
+    } finally {
+      b.disabled = false; b.textContent = testo;
+    }
   }
 
   function apriCategorie() {
@@ -2487,6 +2595,7 @@
         <p class="hint">Rinomina, riordina con ↑ o aggiungi categorie. Si può eliminare solo una categoria vuota.</p>
         <div id="eCat">${MENU.categorie.map(riga).join("")}</div>
         <button type="button" class="btn small add" data-action="me-cat-add">+ Nuova categoria</button>
+        <div class="me-lucchetto"><label>🔒 Password del titolare (la stessa della Cronologia)<input name="pw" type="password" autocomplete="off"></label></div>
         <div class="err" id="catErr"></div>
         <div class="dlg-actions">
           <button type="button" class="btn" data-action="chiudi-finestra">Annulla</button>
@@ -2495,8 +2604,11 @@
       </form>`);
     finestraBloccata = true;
     apriCategorie.riga = riga;
-    $("#catForm").addEventListener("submit", (e) => {
+    $("#catForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      const pw = e.target.elements.pw;
+      if (!pw.value) { $("#catErr").textContent = "Serve la password del titolare."; return pw.focus(); }
+      if (!(await passwordGiusta(pw.value))) { pw.value = ""; $("#catErr").textContent = "Password sbagliata."; return pw.focus(); }
       const nuove = [];
       for (const r of document.querySelectorAll("#eCat .erow")) {
         const nome = r.querySelector("[data-f=nome]").value.trim();
@@ -2544,13 +2656,13 @@
     let m;
     try { m = JSON.parse(await file.text()); } catch { m = null; }
     if (!menuValido(m)) return messaggio("File non valido", `<b>${esc(file.name)}</b> non è una copia del menu.`);
-    const ok = await conferma({
+    const nuovo = { gruppi: m.gruppi || MENU.gruppi || [], categorie: m.categorie, drinks: m.drinks, prodotti: MENU.prodotti || [] };
+    const ok = await chiediPassword({
       titolo: "Caricare questa copia del menu?",
       testo: `Il menu attuale viene sostituito con quello di <b>${esc(file.name)}</b> (${m.drinks.length} voci).`,
       ok: "Carica",
     });
     if (!ok) return;
-    const nuovo = { gruppi: m.gruppi || MENU.gruppi || [], categorie: m.categorie, drinks: m.drinks, prodotti: MENU.prodotti || [] };
     try { salvaMenu(nuovo); }
     catch (err) { return messaggio("Menu non caricato", esc(err.message)); }
     toast("Menu caricato");
@@ -2576,12 +2688,32 @@
         if (!b.classList.contains("fill")) { b.classList.add("fill"); b.textContent = "Tocca ancora per eliminare"; return; }
         const id = $("#meForm").dataset.id;
         const voce = MENU.drinks.find((x) => x.id === id);
+        if (!(await passwordEditor($("#meForm")))) { b.textContent = "Elimina voce"; b.classList.remove("fill"); return; }
         const nuovo = clona(MENU);
         nuovo.drinks = nuovo.drinks.filter((x) => x.id !== id);
         try { salvaMenu(nuovo); }
         catch (err) { b.textContent = "Elimina voce"; b.classList.remove("fill"); $("#meErr").textContent = err.message; return; }
         chiudiFinestra(null);
         toast(`Eliminato «${voce ? voce.nome : ""}»`);
+        return viewMenu();
+      }
+      case "me-sincronizza": return sincronizzaMenu(b);
+      case "me-online": {
+        let m;
+        try {
+          const r = await fetch(`${D.online}${GH.menu}?t=${Date.now()}`, { cache: "no-store" });
+          if (!r.ok) throw new Error(r.status);
+          m = await r.json();
+          if (!menuValido(m)) throw new Error("menu non valido");
+        } catch (err) { return messaggio("Versione online non presa", `Serve la connessione a internet (${esc(err.message)}).`); }
+        const quando = m.versione ? new Date(m.versione).toLocaleString("it-IT", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+        const ok = await chiediPassword({ titolo: "Prendere la versione online?", ok: "Prendi",
+          testo: `Il menu di questo tablet viene sostituito con quello online (<b>${m.drinks.length} voci</b>${quando ? `, sincronizzato il ${esc(quando)}` : ""}).<br>Le modifiche e le voci da verificare di questo tablet si perdono.` });
+        if (!ok) return;
+        try { salvaMenu({ gruppi: m.gruppi || [], categorie: m.categorie, drinks: m.drinks, prodotti: MENU.prodotti || [] }); }
+        catch (err) { return messaggio("Versione online non presa", esc(err.message)); }
+        if (m.versione) scriviSinc(m.versione);
+        toast("Preso il menu online");
         return viewMenu();
       }
       case "me-categorie": return apriCategorie();
@@ -2598,13 +2730,16 @@
       case "me-esporta": return esportaMenu();
       case "me-carica": $("#meFile").value = ""; return $("#meFile").click();
       case "me-originale": {
-        const ok = await conferma({
+        let orig;
+        try { orig = await menuOriginale(); }
+        catch (err) { return messaggio("Menu non ripristinato", esc(err.message)); }
+        const ok = await chiediPassword({
           titolo: "Ripristinare il menu originale?",
-          testo: "Tutte le modifiche fatte al menu (prezzi, voci nuove, voci tolte) vengono perse.<br>Prima puoi salvarle con <b>Scarica copia</b>.",
-          ok: "Ripristina", pericolo: true,
+          testo: "Il menu torna quello <b>dentro l'app</b>: tutte le modifiche fatte su questo tablet (prezzi, voci nuove, voci tolte) vengono perse.<br>Prima puoi salvarle con <b>Scarica copia</b>.",
+          ok: "Ripristina",
         });
         if (!ok) return;
-        try { salvaMenu(await menuOriginale()); }
+        try { salvaMenu(orig); }
         catch (err) { return messaggio("Menu non ripristinato", esc(err.message)); }
         toast("Menu originale ripristinato");
         return viewMenu();
